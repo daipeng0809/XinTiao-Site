@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>XinTiao — 信息调试助手</title>
+    <meta name="description" content="XinTiao 是串口 / TCP / UDP 调试工具，支持文件协议传输、Modbus 与自定义协议解析，界面支持简体中文、繁体中文与英文。" />
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container inner">
+        <a class="brand" href="./">
+            <img src="assets/icon.png" alt="XinTiao" />
+            <span>XinTiao</span>
+        </a>
+        <nav class="nav">
+            <a href="#features" data-i18n="nav.features">功能</a>
+            <a href="#download" data-i18n="nav.download">获取</a>
+            <a href="privacy.html" data-i18n="nav.privacy">隐私政策</a>
+            <a class="hide-sm" href="https://github.com/daipeng0809/XinTiao" target="_blank" rel="noopener">GitHub</a>
+            <span class="lang-switch" role="group" aria-label="Language">
+                <button type="button" data-lang="zh-Hans">简</button>
+                <button type="button" data-lang="zh-Hant">繁</button>
+                <button type="button" data-lang="en">EN</button>
+            </span>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container">
+            <img class="app-icon" src="assets/icon.png" alt="XinTiao app icon" />
+            <h1>XinTiao</h1>
+            <p class="lead" data-i18n="hero.lead">串口 / TCP / UDP 调试工具：HEX 收发、定时发送、文件协议传输、Modbus 与自定义协议解析，界面支持简体中文、繁体中文与英文。</p>
+            <div class="badges">
+                <span class="badge">Windows 10 / 11</span>
+                <span class="badge">x64 · ARM64</span>
+                <span class="badge">MSIX</span>
+                <span class="badge">.NET 10 · Avalonia</span>
+            </div>
+            <div class="actions">
+                <a class="btn btn-primary" href="https://github.com/daipeng0809/XinTiao/releases" target="_blank" rel="noopener" data-i18n="hero.download">下载安装包</a>
+                <a class="btn btn-ghost" href="https://github.com/daipeng0809/XinTiao" target="_blank" rel="noopener" data-i18n="hero.source">查看源码</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <div class="container">
+            <p class="section-title" data-i18n="features.kicker">Features</p>
+            <h2 data-i18n="features.title">一个窗口完成常见调试工作</h2>
+            <div class="grid">
+                <article class="card">
+                    <div class="feature-icon">SER</div>
+                    <h3 data-i18n="f1.title">串口调试</h3>
+                    <p data-i18n="f1.desc">自动枚举串口，波特率、校验位、数据位、停止位可配置，打开后锁定其它通道避免混收。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">NET</div>
+                    <h3 data-i18n="f2.title">TCP / UDP</h3>
+                    <p data-i18n="f2.desc">TCP 客户端与服务端（多客户端接入）、UDP 收发；服务端支持按客户端查看与协议单播。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">FILE</div>
+                    <h3 data-i18n="f3.title">文件传输</h3>
+                    <p data-i18n="f3.desc">裸流分块发送，或使用序号 + CRC16 + ACK + 超时重传的可靠协议传输，实时显示进度。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">CRC</div>
+                    <h3 data-i18n="f4.title">数据校验</h3>
+                    <p data-i18n="f4.desc">CheckSum、BCC、CRC（8/16/32 多种参数）、LRC；结果同时给出 HEX / DEC / OCT / BIN。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">MB</div>
+                    <h3 data-i18n="f5.title">Modbus 工具</h3>
+                    <p data-i18n="f5.desc">RTU / TCP 报文生成与解析，覆盖 01 / 02 / 03 / 04 / 05 / 06 / 0F / 10 功能码与异常码说明。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">PRT</div>
+                    <h3 data-i18n="f6.title">自定义协议</h3>
+                    <p data-i18n="f6.desc">字节或文本形式，自定义帧头帧尾、长度字段、字段类型与校验，解析结果可绘制曲线。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">GEN</div>
+                    <h3 data-i18n="f7.title">协议数据生成</h3>
+                    <p data-i18n="f7.desc">按字段实时组帧，支持手动 / 随机 / 递增，配合定时发送可让曲线连续变化。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">UI</div>
+                    <h3 data-i18n="f8.title">多语言与主题</h3>
+                    <p data-i18n="f8.desc">简体中文、繁体中文、英文即时切换；6 套配色，配置与发送内容自动保存。</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="download">
+        <div class="container">
+            <p class="section-title" data-i18n="dl.kicker">Get XinTiao</p>
+            <h2 data-i18n="dl.title">安装方式</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="num">1</div>
+                    <div>
+                        <h3 data-i18n="dl.win.title">Windows（推荐）</h3>
+                        <p data-i18n="dl.win.desc">从 GitHub Releases 下载 MSIX（x64 / ARM64）安装包，双击安装；微软商店版本正在审核中。</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="num">2</div>
+                    <div>
+                        <h3 data-i18n="dl.linux.title">Linux（银河麒麟 / 统信等）</h3>
+                        <p data-i18n="dl.linux.desc">解压发布包后执行安装脚本，自动生成桌面快捷方式与图标。</p>
+                        <pre><code>bash install.sh</code></pre>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="num">3</div>
+                    <div>
+                        <h3 data-i18n="dl.req.title">系统要求</h3>
+                        <p data-i18n="dl.req.desc">Windows 10 1809 及以上（x64 / ARM64）；Linux x64 / ARM64。已自带 .NET 运行时，无需单独安装。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="privacy">
+        <div class="container">
+            <div class="callout">
+                <strong data-i18n="pv.title">数据与隐私</strong>
+                <span data-i18n="pv.desc">XinTiao 完全在本机运行，不收集、不上传任何个人数据，没有账号、遥测与广告。配置与接收数据只保存在本机，可随时删除。</span>
+                <a href="privacy.html" data-i18n="pv.link">阅读完整隐私政策</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container inner">
+        <span>© 2026 大鹏鹏 · XinTiao</span>
+        <span>
+            <a href="privacy.html" data-i18n="nav.privacy">隐私政策</a> ·
+            <a href="https://github.com/daipeng0809/XinTiao" target="_blank" rel="noopener">GitHub</a> ·
+            <a href="mailto:daipeng0809@hotmail.com">daipeng0809@hotmail.com</a>
+        </span>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var dict = {
+        "zh-Hans": {
+            "title": "XinTiao — 信息调试助手",
+            "nav.features": "功能",
+            "nav.download": "获取",
+            "nav.privacy": "隐私政策",
+            "hero.lead": "串口 / TCP / UDP 调试工具：HEX 收发、定时发送、文件协议传输、Modbus 与自定义协议解析，界面支持简体中文、繁体中文与英文。",
+            "hero.download": "下载安装包",
+            "hero.source": "查看源码",
+            "features.kicker": "功能",
+            "features.title": "一个窗口完成常见调试工作",
+            "f1.title": "串口调试",
+            "f1.desc": "自动枚举串口，波特率、校验位、数据位、停止位可配置，打开后锁定其它通道避免混收。",
+            "f2.title": "TCP / UDP",
+            "f2.desc": "TCP 客户端与服务端（多客户端接入）、UDP 收发；服务端支持按客户端查看与协议单播。",
+            "f3.title": "文件传输",
+            "f3.desc": "裸流分块发送，或使用序号 + CRC16 + ACK + 超时重传的可靠协议传输，实时显示进度。",
+            "f4.title": "数据校验",
+            "f4.desc": "CheckSum、BCC、CRC（8/16/32 多种参数）、LRC；结果同时给出 HEX / DEC / OCT / BIN。",
+            "f5.title": "Modbus 工具",
+            "f5.desc": "RTU / TCP 报文生成与解析，覆盖 01 / 02 / 03 / 04 / 05 / 06 / 0F / 10 功能码与异常码说明。",
+            "f6.title": "自定义协议",
+            "f6.desc": "字节或文本形式，自定义帧头帧尾、长度字段、字段类型与校验，解析结果可绘制曲线。",
+            "f7.title": "协议数据生成",
+            "f7.desc": "按字段实时组帧，支持手动 / 随机 / 递增，配合定时发送可让曲线连续变化。",
+            "f8.title": "多语言与主题",
+            "f8.desc": "简体中文、繁体中文、英文即时切换；6 套配色，配置与发送内容自动保存。",
+            "dl.kicker": "获取",
+            "dl.title": "安装方式",
+            "dl.win.title": "Windows（推荐）",
+            "dl.win.desc": "从 GitHub Releases 下载 MSIX（x64 / ARM64）安装包，双击安装；微软商店版本正在审核中。",
+            "dl.linux.title": "Linux（银河麒麟 / 统信等）",
+            "dl.linux.desc": "解压发布包后执行安装脚本，自动生成桌面快捷方式与图标。",
+            "dl.req.title": "系统要求",
+            "dl.req.desc": "Windows 10 1809 及以上（x64 / ARM64）；Linux x64 / ARM64。已自带 .NET 运行时，无需单独安装。",
+            "pv.title": "数据与隐私",
+            "pv.desc": "XinTiao 完全在本机运行，不收集、不上传任何个人数据，没有账号、遥测与广告。配置与接收数据只保存在本机，可随时删除。",
+            "pv.link": "阅读完整隐私政策"
+        },
+        "zh-Hant": {
+            "title": "XinTiao — 資訊除錯助手",
+            "nav.features": "功能",
+            "nav.download": "取得",
+            "nav.privacy": "隱私政策",
+            "hero.lead": "序列埠 / TCP / UDP 偵錯工具：HEX 收送、定時傳送、檔案協議傳輸、Modbus 與自訂協議解析，介面支援簡體中文、繁體中文與英文。",
+            "hero.download": "下載安裝包",
+            "hero.source": "檢視原始碼",
+            "features.kicker": "功能",
+            "features.title": "一個視窗完成常見偵錯工作",
+            "f1.title": "序列埠偵錯",
+            "f1.desc": "自動列舉序列埠，鮑率、同位元檢查、資料位元、停止位元可設定，開啟後鎖定其它通道避免混收。",
+            "f2.title": "TCP / UDP",
+            "f2.desc": "TCP 用戶端與伺服器（多用戶端連線）、UDP 收送；伺服器支援依用戶端檢視與協議單播。",
+            "f3.title": "檔案傳輸",
+            "f3.desc": "裸流分塊傳送，或使用序號 + CRC16 + ACK + 逾時重傳的可靠協議傳輸，即時顯示進度。",
+            "f4.title": "資料檢查碼",
+            "f4.desc": "CheckSum、BCC、CRC（8/16/32 多種參數）、LRC；結果同時提供 HEX / DEC / OCT / BIN。",
+            "f5.title": "Modbus 工具",
+            "f5.desc": "RTU / TCP 報文產生與解析，涵蓋 01 / 02 / 03 / 04 / 05 / 06 / 0F / 10 功能碼與異常碼說明。",
+            "f6.title": "自訂協議",
+            "f6.desc": "位元組或文字形式，自訂幀頭幀尾、長度欄位、欄位類型與檢查碼，解析結果可繪製曲線。",
+            "f7.title": "協議資料產生",
+            "f7.desc": "依欄位即時組幀，支援手動 / 隨機 / 遞增，搭配定時傳送可讓曲線連續變化。",
+            "f8.title": "多語言與主題",
+            "f8.desc": "簡體中文、繁體中文、英文即時切換；6 套配色，設定與傳送內容自動儲存。",
+            "dl.kicker": "取得",
+            "dl.title": "安裝方式",
+            "dl.win.title": "Windows（建議）",
+            "dl.win.desc": "從 GitHub Releases 下載 MSIX（x64 / ARM64）安裝包，雙擊安裝；微軟商店版本正在審核中。",
+            "dl.linux.title": "Linux（銀河麒麟 / 統信等）",
+            "dl.linux.desc": "解壓發布包後執行安裝腳本，自動產生桌面捷徑與圖示。",
+            "dl.req.title": "系統需求",
+            "dl.req.desc": "Windows 10 1809 以上（x64 / ARM64）；Linux x64 / ARM64。已內建 .NET 執行階段，無需另外安裝。",
+            "pv.title": "資料與隱私",
+            "pv.desc": "XinTiao 完全在本機執行，不收集、不上傳任何個人資料，沒有帳號、遙測與廣告。設定與接收資料只保存在本機，可隨時刪除。",
+            "pv.link": "閱讀完整隱私政策"
+        },
+        "en": {
+            "title": "XinTiao — Serial / TCP / UDP Debugging Tool",
+            "nav.features": "Features",
+            "nav.download": "Download",
+            "nav.privacy": "Privacy",
+            "hero.lead": "A serial, TCP and UDP debugging tool with HEX I/O, timed sending, reliable file transfer, Modbus and custom protocol parsing. UI available in Simplified Chinese, Traditional Chinese and English.",
+            "hero.download": "Download package",
+            "hero.source": "View source",
+            "features.kicker": "Features",
+            "features.title": "Everyday debugging in a single window",
+            "f1.title": "Serial debugging",
+            "f1.desc": "Auto-detected ports with configurable baud rate, parity, data bits and stop bits; other channels are locked while connected.",
+            "f2.title": "TCP / UDP",
+            "f2.desc": "TCP client and server (multiple clients) plus UDP; the server shows per-client data and supports protocol unicast.",
+            "f3.title": "File transfer",
+            "f3.desc": "Raw chunked sending, or a reliable protocol with sequence numbers, CRC16, ACK and timeout retransmission, with live progress.",
+            "f4.title": "Checksums",
+            "f4.desc": "CheckSum, BCC, CRC (multiple 8/16/32 variants) and LRC, shown simultaneously as HEX / DEC / OCT / BIN.",
+            "f5.title": "Modbus tools",
+            "f5.desc": "RTU / TCP frame builder and parser covering function codes 01 / 02 / 03 / 04 / 05 / 06 / 0F / 10, with exception-code descriptions.",
+            "f6.title": "Custom protocols",
+            "f6.desc": "Byte or text protocols with custom header/tail, length field, field types and checksum; parsed values can be plotted as curves.",
+            "f7.title": "Data generation",
+            "f7.desc": "Build frames from field values in real time with manual / random / increment modes; timed sending drives live curves.",
+            "f8.title": "Languages and themes",
+            "f8.desc": "Switch between Simplified Chinese, Traditional Chinese and English instantly; six color themes; settings and content are saved automatically.",
+            "dl.kicker": "Download",
+            "dl.title": "How to install",
+            "dl.win.title": "Windows (recommended)",
+            "dl.win.desc": "Download the MSIX package (x64 / ARM64) from GitHub Releases and double-click to install. The Microsoft Store version is under review.",
+            "dl.linux.title": "Linux (Kylin, UOS and others)",
+            "dl.linux.desc": "Extract the release package and run the install script to create the desktop entry and icon.",
+            "dl.req.title": "System requirements",
+            "dl.req.desc": "Windows 10 1809 or later (x64 / ARM64); Linux x64 / ARM64. The .NET runtime is bundled, no separate install is needed.",
+            "pv.title": "Data and privacy",
+            "pv.desc": "XinTiao runs entirely on your machine. It collects and uploads no personal data, has no accounts, telemetry or ads, and stores settings and received data locally where you can delete them at any time.",
+            "pv.link": "Read the full privacy policy"
+        }
+    };
+
+    var root = document.documentElement;
+
+    function apply(lang) {
+        var t = dict[lang] || dict["zh-Hans"];
+        root.lang = lang;
+        document.title = t["title"];
+
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+            var key = el.getAttribute("data-i18n");
+            if (t[key]) { el.textContent = t[key]; }
+        });
+
+        document.querySelectorAll("[data-lang]").forEach(function (btn) {
+            btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+        });
+
+        try { localStorage.setItem("xintiao-lang", lang); } catch (e) { }
+    }
+
+    document.querySelectorAll("[data-lang]").forEach(function (btn) {
+        btn.addEventListener("click", function () { apply(btn.getAttribute("data-lang")); });
+    });
+
+    var saved = null;
+    try { saved = localStorage.getItem("xintiao-lang"); } catch (e) { }
+
+    var initial = saved;
+    if (!initial) {
+        var nav = (navigator.language || "zh-Hans").toLowerCase();
+        if (nav.indexOf("zh") === 0) { initial = (nav.indexOf("tw") >= 0 || nav.indexOf("hk") >= 0 || nav.indexOf("hant") >= 0) ? "zh-Hant" : "zh-Hans"; }
+        else { initial = "en"; }
+    }
+
+    apply(initial);
+})();
+</script>
+
+</body>
+</html>

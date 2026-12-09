@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>XinTiao 隐私政策 / Privacy Policy</title>
+    <meta name="description" content="XinTiao 隐私政策：应用在本机运行，不收集、不上传任何个人数据。" />
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container inner">
+        <a class="brand" href="./">
+            <img src="assets/icon.png" alt="XinTiao" />
+            <span>XinTiao</span>
+        </a>
+        <nav class="nav">
+            <a href="index.html" data-i18n="nav.home">返回主页</a>
+            <span class="lang-switch" role="group" aria-label="Language">
+                <button type="button" data-lang="zh-Hans">简</button>
+                <button type="button" data-lang="zh-Hant">繁</button>
+                <button type="button" data-lang="en">EN</button>
+            </span>
+        </nav>
+    </div>
+</header>
+
+<main class="policy">
+
+    <!-- ==================== 简体中文 ==================== -->
+    <div class="lang-block active" data-lang="zh-Hans">
+        <h1>XinTiao 隐私政策</h1>
+        <p class="meta">生效日期：2026 年 12 月 9 日 · 适用产品：XinTiao（信息调试助手）Windows / Linux 桌面应用</p>
+
+        <h2>1. 概述</h2>
+        <p>XinTiao 是一款在本机运行的串口 / 网络调试工具，由个人开发者大鹏鹏开发。我们不运营任何用于收集用户数据的服务器，不收集、存储、上传或共享你的个人信息，也没有账号体系、遥测、广告或第三方分析 SDK。</p>
+
+        <h2>2. 我们收集的信息</h2>
+        <p>本应用不收集任何个人信息，具体包括：</p>
+        <ul>
+            <li>不要求注册或登录，不收集姓名、电话号码、电子邮箱、位置、设备标识符；</li>
+            <li>不采集使用行为、崩溃统计或性能遥测数据；</li>
+            <li>不读取与调试无关的文件，不访问通讯录、照片、麦克风、摄像头等隐私数据。</li>
+        </ul>
+
+        <h2>3. 仅保存在本机的数据</h2>
+        <p>为了记住你的设置，应用会在本机保存以下数据，这些数据不会离开你的设备：</p>
+        <table>
+            <tr><th>数据</th><th>保存位置</th><th>用途</th></tr>
+            <tr><td>应用配置（串口 / 网络参数、显示与发送选项、语言、配色等）</td><td>程序目录 <code>Config/AppConfig.cif</code>；目录不可写时保存到 <code>%APPDATA%\XinTiao\</code>（Linux：<code>~/.config/XinTiao/</code>）</td><td>下次启动恢复上次的设置</td></tr>
+            <tr><td>自定义协议配置</td><td>与 AppConfig 同目录的 <code>CustomProtocols.cif</code></td><td>保存你定义的协议与字段</td></tr>
+            <tr><td>接收数据与解析日志（仅在你开启“保存数据 / 保存原始 / 保存解析”时）</td><td>程序目录 <code>Data</code> 文件夹；不可写时保存到用户目录 <code>Data</code></td><td>按你的设置留档调试数据</td></tr>
+        </table>
+        <p>删除上述文件或卸载应用即可清除这些数据。</p>
+
+        <h2>4. 网络通信</h2>
+        <p>应用本身不向开发者或任何第三方服务器发送数据。你主动创建的 TCP / UDP 连接会把调试数据直接发送到你填写的对端地址；串口通信仅在本机进行。传输内容、目标地址与时机完全由你控制，我们不参与也无法访问。</p>
+
+        <h2>5. 第三方组件</h2>
+        <p>应用内置以下开源组件，它们都是本机运行的代码库，不包含数据上报功能：Avalonia、Semi.Avalonia、Irihi.Ursa（界面）、CommunityToolkit.Mvvm（MVVM）、System.IO.Ports（串口通信）、ScottPlot（曲线绘制）、ConfigInfo（本地配置读写）。上述组件版权归各自作者所有，遵循各自的开源许可证。</p>
+
+        <h2>6. 数据共享与披露</h2>
+        <p>我们不共享、不出售、不转让任何用户数据（因为不收集）。除非依据适用法律被强制要求，否则不会向任何第三方提供用户数据。</p>
+
+        <h2>7. 儿童隐私</h2>
+        <p>本应用面向具备设备调试能力的专业人员，不面向儿童，也不会有意收集儿童信息。</p>
+
+        <h2>8. 你的权利</h2>
+        <p>由于我们不持有你的任何个人数据，不存在需要行使的访问、更正、删除或导出请求。本机数据完全由你掌控，你可以随时删除配置文件与 Data 目录。</p>
+
+        <h2>9. 数据安全</h2>
+        <p>应用不传输个人数据。本机配置文件与日志的访问权限由操作系统账户权限控制，建议在共享设备上使用独立账户，并妥善保管调试数据。</p>
+
+        <h2>10. 政策变更</h2>
+        <p>如本政策发生变更，我们会更新本页面并修改“生效日期”。涉及数据处理的重大变更，会在应用更新说明中提示。</p>
+
+        <h2>11. 联系我们</h2>
+        <p>邮箱：<a href="mailto:daipeng0809@hotmail.com">daipeng0809@hotmail.com</a><br />
+            问题反馈：<a href="https://github.com/daipeng0809/XinTiao/issues" target="_blank" rel="noopener">GitHub Issues</a></p>
+    </div>
+
+    <!-- ==================== 繁體中文 ==================== -->
+    <div class="lang-block" data-lang="zh-Hant">
+        <h1>XinTiao 隱私政策</h1>
+        <p class="meta">生效日期：2026 年 12 月 9 日 · 適用產品：XinTiao（資訊除錯助手）Windows / Linux 桌面應用程式</p>
+
+        <h2>1. 概述</h2>
+        <p>XinTiao 是一款在本機執行的序列埠 / 網路偵錯工具，由個人開發者大鵬鵬開發。我們不營運任何用於蒐集使用者資料的伺服器，不蒐集、儲存、上傳或分享你的個人資料，也沒有帳號系統、遙測、廣告或第三方分析 SDK。</p>
+
+        <h2>2. 我們蒐集的資訊</h2>
+        <p>本應用程式不蒐集任何個人資料，具體包括：</p>
+        <ul>
+            <li>不要求註冊或登入，不蒐集姓名、電話號碼、電子郵件、位置、裝置識別碼；</li>
+            <li>不蒐集使用行為、當機統計或效能遙測資料；</li>
+            <li>不讀取與偵錯無關的檔案，不存取通訊錄、相片、麥克風、攝影機等隱私資料。</li>
+        </ul>
+
+        <h2>3. 僅儲存在本機的資料</h2>
+        <p>為了記住你的設定，應用程式會在本機儲存以下資料，這些資料不會離開你的裝置：</p>
+        <table>
+            <tr><th>資料</th><th>儲存位置</th><th>用途</th></tr>
+            <tr><td>應用程式設定（序列埠 / 網路參數、顯示與傳送選項、語言、配色等）</td><td>程式目錄 <code>Config/AppConfig.cif</code>；目錄無法寫入時儲存到 <code>%APPDATA%\XinTiao\</code>（Linux：<code>~/.config/XinTiao/</code>）</td><td>下次啟動還原上次設定</td></tr>
+            <tr><td>自訂協議設定</td><td>與 AppConfig 同目錄的 <code>CustomProtocols.cif</code></td><td>儲存你定義的協議與欄位</td></tr>
+            <tr><td>接收資料與解析記錄（僅在你開啟「儲存資料 / 儲存原始 / 儲存解析」時）</td><td>程式目錄 <code>Data</code> 資料夾；無法寫入時儲存到使用者目錄 <code>Data</code></td><td>依你的設定留存偵錯資料</td></tr>
+        </table>
+        <p>刪除上述檔案或解除安裝應用程式即可清除這些資料。</p>
+
+        <h2>4. 網路通訊</h2>
+        <p>應用程式本身不向開發者或任何第三方伺服器傳送資料。你主動建立的 TCP / UDP 連線會把偵錯資料直接傳送到你填寫的對端位址；序列埠通訊僅在本機進行。傳輸內容、目標位址與時機完全由你控制，我們不參與也無法存取。</p>
+
+        <h2>5. 第三方元件</h2>
+        <p>應用程式內建以下開源元件，它們都是在本機執行的程式庫，不包含資料回報功能：Avalonia、Semi.Avalonia、Irihi.Ursa（介面）、CommunityToolkit.Mvvm（MVVM）、System.IO.Ports（序列埠通訊）、ScottPlot（曲線繪製）、ConfigInfo（本機設定讀寫）。上述元件版權歸各自作者所有，遵循各自的開源授權條款。</p>
+
+        <h2>6. 資料分享與揭露</h2>
+        <p>我們不分享、不出售、不轉讓任何使用者資料（因為不蒐集）。除非依適用法律被強制要求，否則不會向任何第三方提供使用者資料。</p>
+
+        <h2>7. 兒童隱私</h2>
+        <p>本應用程式面向具備裝置偵錯能力的專業人員，不面向兒童，也不會有意蒐集兒童資料。</p>
+
+        <h2>8. 你的權利</h2>
+        <p>由於我們不持有你的任何個人資料，不存在需要行使的存取、更正、刪除或匯出請求。本機資料完全由你掌控，你可以隨時刪除設定檔與 Data 目錄。</p>
+
+        <h2>9. 資料安全</h2>
+        <p>應用程式不傳輸個人資料。本機設定檔與記錄的存取權限由作業系統帳戶權限控制，建議在共用裝置上使用獨立帳戶，並妥善保管偵錯資料。</p>
+
+        <h2>10. 政策變更</h2>
+        <p>如本政策發生變更，我們會更新本頁面並修改「生效日期」。涉及資料處理的重大變更，會在應用程式更新說明中提示。</p>
+
+        <h2>11. 聯絡我們</h2>
+        <p>電子郵件：<a href="mailto:daipeng0809@hotmail.com">daipeng0809@hotmail.com</a><br />
+            問題回報：<a href="https://github.com/daipeng0809/XinTiao/issues" target="_blank" rel="noopener">GitHub Issues</a></p>
+    </div>
+
+    <!-- ==================== English ==================== -->
+    <div class="lang-block" data-lang="en">
+        <h1>XinTiao Privacy Policy</h1>
+        <p class="meta">Effective date: December 9, 2026 · Applies to: XinTiao desktop app for Windows and Linux</p>
+
+        <h2>1. Overview</h2>
+        <p>XinTiao is a serial and network debugging tool that runs entirely on your device. It is developed by an individual developer, Da Pengpeng. We do not operate any server that collects user data. The app does not collect, store, upload or share personal information, and it has no accounts, telemetry, advertising or third-party analytics SDKs.</p>
+
+        <h2>2. Information we collect</h2>
+        <p>The app collects no personal information. Specifically:</p>
+        <ul>
+            <li>No sign-up or sign-in is required; we do not collect names, phone numbers, email addresses, location or device identifiers.</li>
+            <li>No usage analytics, crash reporting or performance telemetry is collected.</li>
+            <li>The app does not read files unrelated to debugging, and does not access contacts, photos, the microphone or the camera.</li>
+        </ul>
+
+        <h2>3. Data stored only on your device</h2>
+        <p>To remember your settings, the app stores the following data locally. It never leaves your device:</p>
+        <table>
+            <tr><th>Data</th><th>Location</th><th>Purpose</th></tr>
+            <tr><td>App settings (serial / network parameters, display and send options, language, theme)</td><td><code>Config/AppConfig.cif</code> next to the program; if that folder is read-only, <code>%APPDATA%\XinTiao\</code> (Linux: <code>~/.config/XinTiao/</code>)</td><td>Restore your settings on the next launch</td></tr>
+            <tr><td>Custom protocol definitions</td><td><code>CustomProtocols.cif</code> in the same folder</td><td>Keep the protocols and fields you defined</td></tr>
+            <tr><td>Received data and parsing logs (only when you enable "Save data / Save raw / Save parsed")</td><td><code>Data</code> folder next to the program; or in the user folder when not writable</td><td>Archive debugging data as you configured</td></tr>
+        </table>
+        <p>Delete these files or uninstall the app to remove this data.</p>
+
+        <h2>4. Network communication</h2>
+        <p>The app sends no data to the developer or to any third-party server. TCP / UDP connections that you create send debugging data directly to the remote address you enter; serial communication stays on your machine. The content, destination and timing are entirely under your control. We are not involved and cannot access them.</p>
+
+        <h2>5. Third-party components</h2>
+        <p>The app includes the following open-source components. All of them are local code libraries without any data reporting: Avalonia, Semi.Avalonia, Irihi.Ursa (UI), CommunityToolkit.Mvvm (MVVM), System.IO.Ports (serial communication), ScottPlot (charting) and ConfigInfo (local settings). Each component is copyright of its respective authors and is used under its own open-source license.</p>
+
+        <h2>6. Data sharing and disclosure</h2>
+        <p>We do not share, sell or transfer user data, because we do not collect any. We will not provide user data to any third party unless compelled by applicable law.</p>
+
+        <h2>7. Children's privacy</h2>
+        <p>The app is intended for professionals who debug devices. It is not directed to children and does not knowingly collect information from children.</p>
+
+        <h2>8. Your rights</h2>
+        <p>Because we hold no personal data about you, there are no access, correction, deletion or portability requests to fulfill. Local data is fully under your control and you can delete the configuration files and the Data folder at any time.</p>
+
+        <h2>9. Data security</h2>
+        <p>The app transmits no personal data. Access to local configuration files and logs is governed by your operating system account permissions. On shared devices, use a dedicated account and handle debugging data carefully.</p>
+
+        <h2>10. Changes to this policy</h2>
+        <p>If this policy changes, we will update this page and revise the effective date. Significant changes affecting data handling will be noted in the app's release notes.</p>
+
+        <h2>11. Contact</h2>
+        <p>Email: <a href="mailto:daipeng0809@hotmail.com">daipeng0809@hotmail.com</a><br />
+            Issues: <a href="https://github.com/daipeng0809/XinTiao/issues" target="_blank" rel="noopener">GitHub Issues</a></p>
+    </div>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container inner">
+        <span>© 2026 大鹏鹏 · XinTiao</span>
+        <span><a href="index.html" data-i18n="nav.home">返回主页</a> · <a href="mailto:daipeng0809@hotmail.com">daipeng0809@hotmail.com</a></span>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var root = document.documentElement;
+    var back = { "zh-Hans": "返回主页", "zh-Hant": "返回首頁", "en": "Back to home" };
+    var titles = {
+        "zh-Hans": "XinTiao 隐私政策",
+        "zh-Hant": "XinTiao 隱私政策",
+        "en": "XinTiao Privacy Policy"
+    };
+
+    function apply(lang) {
+        if (!titles[lang]) { lang = "zh-Hans"; }
+        root.lang = lang;
+
+        document.querySelectorAll(".lang-block").forEach(function (block) {
+            block.classList.toggle("active", block.getAttribute("data-lang") === lang);
+        });
+
+        document.querySelectorAll("[data-i18n='nav.home']").forEach(function (el) {
+            el.textContent = back[lang];
+        });
+
+        document.querySelectorAll("[data-lang]").forEach(function (btn) {
+            if (btn.tagName === "BUTTON") {
+                btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+            }
+        });
+
+        document.title = titles[lang] + " / XinTiao";
+        try { localStorage.setItem("xintiao-lang", lang); } catch (e) { }
+    }
+
+    document.querySelectorAll("button[data-lang]").forEach(function (btn) {
+        btn.addEventListener("click", function () { apply(btn.getAttribute("data-lang")); });
+    });
+
+    var saved = null;
+    try { saved = localStorage.getItem("xintiao-lang"); } catch (e) { }
+
+    var initial = saved;
+    if (!initial) {
+        var nav = (navigator.language || "zh-Hans").toLowerCase();
+        if (nav.indexOf("zh") === 0) { initial = (nav.indexOf("tw") >= 0 || nav.indexOf("hk") >= 0 || nav.indexOf("hant") >= 0) ? "zh-Hant" : "zh-Hans"; }
+        else { initial = "en"; }
+    }
+
+    apply(initial);
+})();
+</script>
+
+</body>
+</html>
