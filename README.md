@@ -37,4 +37,3 @@
 
 - 作者：大鹏鹏
 - 邮箱：daipeng0809@hotmail.com
-- 问题反馈：https://github.com/daipeng0809/XinTiao/issues
