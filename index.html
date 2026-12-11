@@ -34,16 +34,17 @@
         <div class="container">
             <img class="app-icon" src="assets/icon.png" alt="XinTiao app icon" />
             <h1>XinTiao</h1>
-            <p class="lead" data-i18n="hero.lead">串口 / TCP / UDP 调试工具：HEX 收发、文件协议传输、Modbus 主站轮询与自定义协议解析，并支持自动应答、数据回放与表达式脚本。界面提供简体中文、繁体中文与英文。</p>
+            <p class="lead" data-i18n="hero.lead">串口 / TCP / UDP 调试工具：HEX 收发、文件协议传输、Modbus 主站轮询与自定义协议解析，并支持自动应答、数据回放、表达式脚本与配置迁移。界面提供简体中文、繁体中文与英文。</p>
             <div class="badges">
-                <span class="badge">V2.5.0</span>
+                <span class="badge">V2.6.1</span>
                 <span class="badge">Windows 10 / 11</span>
                 <span class="badge">x64 · ARM64</span>
                 <span class="badge">MSIX</span>
                 <span class="badge">.NET 10 · Avalonia</span>
             </div>
             <div class="actions">
-                <a class="btn btn-primary" href="#download" data-i18n="hero.download">获取方式</a>
+                <a class="btn btn-primary" href="https://apps.microsoft.com/store/detail/9N0R8HXSZXD2" target="_blank" rel="noopener" data-i18n="hero.store">Microsoft Store</a>
+                <a class="btn btn-ghost" href="#download" data-i18n="hero.download">获取方式</a>
                 <a class="btn btn-ghost" href="privacy.html" data-i18n="hero.source">隐私政策</a>
             </div>
         </div>
@@ -114,6 +115,16 @@
                     <h3 data-i18n="f12.title">表达式脚本</h3>
                     <p data-i18n="f12.desc">用表达式脚本处理接收数据：计算 CRC16 等校验、记录日志并自动发送，支持状态变量与发送限流。</p>
                 </article>
+                <article class="card">
+                    <div class="feature-icon">ENG</div>
+                    <h3 data-i18n="f13.title">工程化工具</h3>
+                    <p data-i18n="f13.desc">配置与协议一键导入导出；命令行自动连接；串口热插拔与占用提示，便于交付与回归。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">BIN</div>
+                    <h3 data-i18n="f14.title">HEX↔BIN 与原始落盘</h3>
+                    <p data-i18n="f14.desc">HEX 与二进制文件互转；保存数据时同步落盘原始接收流，便于离线复现与分析。</p>
+                </article>
             </div>
         </div>
     </section>
@@ -127,7 +138,8 @@
                     <div class="num">1</div>
                     <div>
                         <h3 data-i18n="dl.win.title">Windows（推荐）</h3>
-                        <p data-i18n="dl.win.desc">从 GitHub Releases 下载 MSIX（x64 / ARM64）安装包，双击安装；微软商店版本正在审核中。</p>
+                        <p data-i18n="dl.win.desc">已在 Microsoft Store 上架，点击下方按钮或搜索 XinTiao 直接安装。</p>
+                        <p><a class="btn btn-ghost" href="https://apps.microsoft.com/store/detail/9N0R8HXSZXD2" target="_blank" rel="noopener">Microsoft Store</a></p>
                     </div>
                 </div>
                 <div class="step">
@@ -178,9 +190,10 @@
             "nav.features": "功能",
             "nav.download": "获取",
             "nav.privacy": "隐私政策",
-            "hero.lead": "串口 / TCP / UDP 调试工具：HEX 收发、文件协议传输、Modbus 主站轮询与自定义协议解析，并支持自动应答、数据回放与表达式脚本。界面提供简体中文、繁体中文与英文。",
+            "hero.lead": "串口 / TCP / UDP 调试工具：HEX 收发、文件协议传输、Modbus 主站轮询与自定义协议解析，并支持自动应答、数据回放、表达式脚本与配置迁移。界面提供简体中文、繁体中文与英文。",
             "hero.download": "获取方式",
             "hero.source": "隐私政策",
+            "hero.store": "Microsoft Store",
             "features.kicker": "功能",
             "features.title": "从收发到自动化，一个窗口完成调试",
             "f1.title": "串口调试",
@@ -207,10 +220,14 @@
             "f11.desc": "把 Data 日志按原始时间间隔重放，支持方向过滤与倍速；可离线送入协议解析，或经当前连接真实发送。",
             "f12.title": "表达式脚本",
             "f12.desc": "用表达式脚本处理接收数据：计算 CRC16 等校验、记录日志并自动发送，支持状态变量与发送限流。",
+            "f13.title": "工程化工具",
+            "f13.desc": "配置与协议一键导入导出；命令行自动连接；串口热插拔与占用提示，便于交付与回归。",
+            "f14.title": "HEX↔BIN 与原始落盘",
+            "f14.desc": "HEX 与二进制文件互转；保存数据时同步落盘原始接收流，便于离线复现与分析。",
             "dl.kicker": "获取",
             "dl.title": "安装方式",
             "dl.win.title": "Windows（推荐）",
-            "dl.win.desc": "微软商店版本正在审核中；上架后可在 Microsoft Store 搜索 XinTiao 安装。",
+            "dl.win.desc": "已在 Microsoft Store 上架，点击下方按钮或搜索 XinTiao 直接安装。",
             "dl.linux.title": "Linux（银河麒麟 / 统信等）",
             "dl.linux.desc": "解压发布包后执行安装脚本，自动生成桌面快捷方式与图标。",
             "dl.req.title": "系统要求",
@@ -224,9 +241,10 @@
             "nav.features": "功能",
             "nav.download": "取得",
             "nav.privacy": "隱私政策",
-            "hero.lead": "序列埠 / TCP / UDP 偵錯工具：HEX 收送、檔案協議傳輸、Modbus 主站輪詢與自訂協議解析，並支援自動應答、資料回放與表達式腳本。介面提供簡體中文、繁體中文與英文。",
+            "hero.lead": "序列埠 / TCP / UDP 偵錯工具：HEX 收送、檔案協議傳輸、Modbus 主站輪詢與自訂協議解析，並支援自動應答、資料回放、表達式腳本與設定遷移。介面提供簡體中文、繁體中文與英文。",
             "hero.download": "取得方式",
             "hero.source": "隱私政策",
+            "hero.store": "Microsoft Store",
             "features.kicker": "功能",
             "features.title": "從收送到自動化，一個視窗完成偵錯",
             "f1.title": "序列埠偵錯",
@@ -253,10 +271,14 @@
             "f11.desc": "把 Data 日誌按原始時間間隔重放，支援方向過濾與倍速；可離線送入協議解析，或經目前連線實際傳送。",
             "f12.title": "表達式腳本",
             "f12.desc": "用表達式腳本處理接收資料：計算 CRC16 等檢查碼、記錄日誌並自動傳送，支援狀態變數與傳送限流。",
+            "f13.title": "工程化工具",
+            "f13.desc": "設定與協議一鍵匯入匯出；命令列自動連線；序列埠熱插拔與占用提示，便於交付與回歸。",
+            "f14.title": "HEX↔BIN 與原始落盤",
+            "f14.desc": "HEX 與二進位檔案互轉；儲存資料時同步落盤原始接收流，便於離線復現與分析。",
             "dl.kicker": "取得",
             "dl.title": "安裝方式",
             "dl.win.title": "Windows（建議）",
-            "dl.win.desc": "微軟商店版本正在審核中；上架後可在 Microsoft Store 搜尋 XinTiao 安裝。",
+            "dl.win.desc": "已在 Microsoft Store 上架，點擊下方按鈕或搜尋 XinTiao 直接安裝。",
             "dl.linux.title": "Linux（銀河麒麟 / 統信等）",
             "dl.linux.desc": "解壓發布包後執行安裝腳本，自動產生桌面捷徑與圖示。",
             "dl.req.title": "系統需求",
@@ -270,9 +292,10 @@
             "nav.features": "Features",
             "nav.download": "Download",
             "nav.privacy": "Privacy",
-            "hero.lead": "A serial, TCP and UDP debugging tool with HEX I/O, reliable file transfer, Modbus master polling and custom protocol parsing, plus auto-reply, data replay and expression scripting. UI available in Simplified Chinese, Traditional Chinese and English.",
+            "hero.lead": "A serial, TCP and UDP debugging tool with HEX I/O, reliable file transfer, Modbus master polling and custom protocol parsing, plus auto-reply, data replay, expression scripting and configuration migration. UI available in Simplified Chinese, Traditional Chinese and English.",
             "hero.download": "How to get it",
             "hero.source": "Privacy policy",
+            "hero.store": "Microsoft Store",
             "features.kicker": "Features",
             "features.title": "From I/O to automation in a single window",
             "f1.title": "Serial debugging",
@@ -299,10 +322,14 @@
             "f11.desc": "Replay Data logs at their original timing with direction filters and speed control; feed the protocol parser offline or send through the current connection.",
             "f12.title": "Expression scripting",
             "f12.desc": "Process received data with expression scripts: compute CRC16 and other checksums, log and send automatically, with state variables and send rate limiting.",
+            "f13.title": "Engineering tools",
+            "f13.desc": "One-click import/export for settings and protocols, command-line auto-connect, serial hot-plug detection and busy-port hints.",
+            "f14.title": "HEX↔BIN and raw capture",
+            "f14.desc": "Convert between HEX and binary files, and save the raw received stream alongside the display log for offline analysis.",
             "dl.kicker": "Download",
             "dl.title": "How to install",
             "dl.win.title": "Windows (recommended)",
-            "dl.win.desc": "The Microsoft Store version is under review. Once published, search for XinTiao in the Store to install.",
+            "dl.win.desc": "Available on the Microsoft Store. Click the button below or search for XinTiao to install.",
             "dl.linux.title": "Linux (Kylin, UOS and others)",
             "dl.linux.desc": "Extract the release package and run the install script to create the desktop entry and icon.",
             "dl.req.title": "System requirements",
