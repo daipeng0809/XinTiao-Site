@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>XinTiao — 信息调试助手</title>
-    <meta name="description" content="XinTiao 是串口 / TCP / UDP 调试工具，支持文件协议传输、Modbus 与自定义协议解析，界面支持简体中文、繁体中文与英文。" />
+    <meta name="description" content="XinTiao 是串口 / TCP / UDP 调试工具，支持文件协议传输、Modbus 主站轮询、自定义协议解析，以及自动应答、数据回放与表达式脚本，界面支持简体中文、繁体中文与英文。" />
     <link rel="icon" type="image/png" href="assets/icon.png" />
     <link rel="stylesheet" href="assets/site.css" />
 </head>
@@ -34,8 +34,9 @@
         <div class="container">
             <img class="app-icon" src="assets/icon.png" alt="XinTiao app icon" />
             <h1>XinTiao</h1>
-            <p class="lead" data-i18n="hero.lead">串口 / TCP / UDP 调试工具：HEX 收发、定时发送、文件协议传输、Modbus 与自定义协议解析，界面支持简体中文、繁体中文与英文。</p>
+            <p class="lead" data-i18n="hero.lead">串口 / TCP / UDP 调试工具：HEX 收发、文件协议传输、Modbus 主站轮询与自定义协议解析，并支持自动应答、数据回放与表达式脚本。界面提供简体中文、繁体中文与英文。</p>
             <div class="badges">
+                <span class="badge">V2.5.0</span>
                 <span class="badge">Windows 10 / 11</span>
                 <span class="badge">x64 · ARM64</span>
                 <span class="badge">MSIX</span>
@@ -92,6 +93,26 @@
                     <div class="feature-icon">UI</div>
                     <h3 data-i18n="f8.title">多语言与主题</h3>
                     <p data-i18n="f8.desc">简体中文、繁体中文、英文即时切换；6 套配色，配置与发送内容自动保存。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">POLL</div>
+                    <h3 data-i18n="f9.title">Modbus 主站轮询</h3>
+                    <p data-i18n="f9.desc">表格配置站号、功能码、地址与数据类型，按间隔轮询并显示值；支持超时重试、单次写入与 TCP 服务端目标客户端单播。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">AUTO</div>
+                    <h3 data-i18n="f10.title">自动应答与重连</h3>
+                    <p data-i18n="f10.desc">命中内容自动回发，超时无应答自动重发；连接意外断开可按间隔自动重连，支持文本 / HEX 与冷却控制。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">RPL</div>
+                    <h3 data-i18n="f11.title">数据回放</h3>
+                    <p data-i18n="f11.desc">把 Data 日志按原始时间间隔重放，支持方向过滤与倍速；可离线送入协议解析，或经当前连接真实发送。</p>
+                </article>
+                <article class="card">
+                    <div class="feature-icon">JS</div>
+                    <h3 data-i18n="f12.title">表达式脚本</h3>
+                    <p data-i18n="f12.desc">用表达式脚本处理接收数据：计算 CRC16 等校验、记录日志并自动发送，支持状态变量与发送限流。</p>
                 </article>
             </div>
         </div>
@@ -157,11 +178,11 @@
             "nav.features": "功能",
             "nav.download": "获取",
             "nav.privacy": "隐私政策",
-            "hero.lead": "串口 / TCP / UDP 调试工具：HEX 收发、定时发送、文件协议传输、Modbus 与自定义协议解析，界面支持简体中文、繁体中文与英文。",
+            "hero.lead": "串口 / TCP / UDP 调试工具：HEX 收发、文件协议传输、Modbus 主站轮询与自定义协议解析，并支持自动应答、数据回放与表达式脚本。界面提供简体中文、繁体中文与英文。",
             "hero.download": "获取方式",
             "hero.source": "隐私政策",
             "features.kicker": "功能",
-            "features.title": "一个窗口完成常见调试工作",
+            "features.title": "从收发到自动化，一个窗口完成调试",
             "f1.title": "串口调试",
             "f1.desc": "自动枚举串口，波特率、校验位、数据位、停止位可配置，打开后锁定其它通道避免混收。",
             "f2.title": "TCP / UDP",
@@ -178,6 +199,14 @@
             "f7.desc": "按字段实时组帧，支持手动 / 随机 / 递增，配合定时发送可让曲线连续变化。",
             "f8.title": "多语言与主题",
             "f8.desc": "简体中文、繁体中文、英文即时切换；6 套配色，配置与发送内容自动保存。",
+            "f9.title": "Modbus 主站轮询",
+            "f9.desc": "表格配置站号、功能码、地址与数据类型，按间隔轮询并显示值；支持超时重试、单次写入与 TCP 服务端目标客户端单播。",
+            "f10.title": "自动应答与重连",
+            "f10.desc": "命中内容自动回发，超时无应答自动重发；连接意外断开可按间隔自动重连，支持文本 / HEX 与冷却控制。",
+            "f11.title": "数据回放",
+            "f11.desc": "把 Data 日志按原始时间间隔重放，支持方向过滤与倍速；可离线送入协议解析，或经当前连接真实发送。",
+            "f12.title": "表达式脚本",
+            "f12.desc": "用表达式脚本处理接收数据：计算 CRC16 等校验、记录日志并自动发送，支持状态变量与发送限流。",
             "dl.kicker": "获取",
             "dl.title": "安装方式",
             "dl.win.title": "Windows（推荐）",
@@ -195,11 +224,11 @@
             "nav.features": "功能",
             "nav.download": "取得",
             "nav.privacy": "隱私政策",
-            "hero.lead": "序列埠 / TCP / UDP 偵錯工具：HEX 收送、定時傳送、檔案協議傳輸、Modbus 與自訂協議解析，介面支援簡體中文、繁體中文與英文。",
+            "hero.lead": "序列埠 / TCP / UDP 偵錯工具：HEX 收送、檔案協議傳輸、Modbus 主站輪詢與自訂協議解析，並支援自動應答、資料回放與表達式腳本。介面提供簡體中文、繁體中文與英文。",
             "hero.download": "取得方式",
             "hero.source": "隱私政策",
             "features.kicker": "功能",
-            "features.title": "一個視窗完成常見偵錯工作",
+            "features.title": "從收送到自動化，一個視窗完成偵錯",
             "f1.title": "序列埠偵錯",
             "f1.desc": "自動列舉序列埠，鮑率、同位元檢查、資料位元、停止位元可設定，開啟後鎖定其它通道避免混收。",
             "f2.title": "TCP / UDP",
@@ -216,6 +245,14 @@
             "f7.desc": "依欄位即時組幀，支援手動 / 隨機 / 遞增，搭配定時傳送可讓曲線連續變化。",
             "f8.title": "多語言與主題",
             "f8.desc": "簡體中文、繁體中文、英文即時切換；6 套配色，設定與傳送內容自動儲存。",
+            "f9.title": "Modbus 主站輪詢",
+            "f9.desc": "以表格設定站號、功能碼、位址與資料類型，依間隔輪詢並顯示值；支援逾時重試、單次寫入與 TCP 伺服端目標用戶端單播。",
+            "f10.title": "自動應答與重連",
+            "f10.desc": "命中內容自動回傳，逾時無回應自動重送；連線意外斷開可依間隔自動重連，支援文字 / HEX 與冷卻控制。",
+            "f11.title": "資料回放",
+            "f11.desc": "把 Data 日誌按原始時間間隔重放，支援方向過濾與倍速；可離線送入協議解析，或經目前連線實際傳送。",
+            "f12.title": "表達式腳本",
+            "f12.desc": "用表達式腳本處理接收資料：計算 CRC16 等檢查碼、記錄日誌並自動傳送，支援狀態變數與傳送限流。",
             "dl.kicker": "取得",
             "dl.title": "安裝方式",
             "dl.win.title": "Windows（建議）",
@@ -233,11 +270,11 @@
             "nav.features": "Features",
             "nav.download": "Download",
             "nav.privacy": "Privacy",
-            "hero.lead": "A serial, TCP and UDP debugging tool with HEX I/O, timed sending, reliable file transfer, Modbus and custom protocol parsing. UI available in Simplified Chinese, Traditional Chinese and English.",
+            "hero.lead": "A serial, TCP and UDP debugging tool with HEX I/O, reliable file transfer, Modbus master polling and custom protocol parsing, plus auto-reply, data replay and expression scripting. UI available in Simplified Chinese, Traditional Chinese and English.",
             "hero.download": "How to get it",
             "hero.source": "Privacy policy",
             "features.kicker": "Features",
-            "features.title": "Everyday debugging in a single window",
+            "features.title": "From I/O to automation in a single window",
             "f1.title": "Serial debugging",
             "f1.desc": "Auto-detected ports with configurable baud rate, parity, data bits and stop bits; other channels are locked while connected.",
             "f2.title": "TCP / UDP",
@@ -254,6 +291,14 @@
             "f7.desc": "Build frames from field values in real time with manual / random / increment modes; timed sending drives live curves.",
             "f8.title": "Languages and themes",
             "f8.desc": "Switch between Simplified Chinese, Traditional Chinese and English instantly; six color themes; settings and content are saved automatically.",
+            "f9.title": "Modbus master polling",
+            "f9.desc": "Poll slaves from a table of station, function, address and data type with timeout retries, single writes and target-client unicast in TCP server mode.",
+            "f10.title": "Auto-reply and reconnect",
+            "f10.desc": "Reply automatically on matching data and resend on timeout; reconnect with a configurable interval after unexpected disconnects, with text / HEX rules and cooldown.",
+            "f11.title": "Data replay",
+            "f11.desc": "Replay Data logs at their original timing with direction filters and speed control; feed the protocol parser offline or send through the current connection.",
+            "f12.title": "Expression scripting",
+            "f12.desc": "Process received data with expression scripts: compute CRC16 and other checksums, log and send automatically, with state variables and send rate limiting.",
             "dl.kicker": "Download",
             "dl.title": "How to install",
             "dl.win.title": "Windows (recommended)",
