@@ -1,9 +1,9 @@
 # XinTiao — Project Site
 
-这是 XinTiao（信息调试助手）的公开文档站点，仅包含项目主页与隐私政策，用于：
+这是 XinTiao（信息调试助手）的公开文档站点，包含项目主页、隐私政策与 `downloads/` 下的发布压缩包，用于：
 
 - 微软商店（Microsoft Store）提交所需的**隐私政策 URL**
-- 面向用户的项目介绍与下载入口
+- 面向用户的项目介绍与下载入口（商店 / Windows AOT / Linux x64、arm64）
 
 主程序源代码位于私有仓库，不在本仓库中。
 
@@ -13,6 +13,7 @@
 | --- | --- |
 | `/` 或 `/index.html` | 项目主页（简体中文 / 繁体中文 / English） |
 | `/privacy.html` | 隐私政策（简体中文 / 繁体中文 / English） |
+| `/downloads/` | Windows AOT 与 Linux 便携版 ZIP（按版本命名） |
 
 ## 部署
 
