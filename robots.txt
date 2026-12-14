@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daipeng0809.github.io/XinTiao-Site/sitemap.xml

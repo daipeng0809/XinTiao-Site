@@ -14,6 +14,8 @@
 | `/` 或 `/index.html` | 项目主页（简体中文 / 繁体中文 / English） |
 | `/privacy.html` | 隐私政策（简体中文 / 繁体中文 / English） |
 | `/downloads/` | Windows AOT 与 Linux 便携版 ZIP（按版本命名） |
+| `/robots.txt` | 搜索引擎抓取规则，声明站点地图地址 |
+| `/sitemap.xml` | 站点地图（主页与隐私政策） |
 
 ## 部署
 
@@ -30,8 +32,11 @@
 
 ## 说明
 
-- 页面为纯静态 HTML / CSS / JS，无构建步骤、无外部依赖；
+- 页面为纯静态 HTML / CSS / JS，无构建步骤、无第三方框架；
+- 左上角品牌在 `XinTiao` 后固定显示“信息调试助手”，不随界面语言切换；
+- 页面头部包含 `keywords` / `description` / Open Graph / Twitter Card 与 JSON-LD（SoftwareApplication）结构化数据，便于搜索引擎抓取；
 - 语言切换在页面右上角，选择会记录在浏览器本地；
+- 便携版下载按钮带下载计数：点击时调用公开计数服务 `abacus.jasoncameron.dev`，三个平台各用一个不含版本号的固定键（`xintiao-dl-win-x64` / `xintiao-dl-linux-x64` / `xintiao-dl-linux-arm64`，命名空间 `daipeng0809.github.io`），发布新版本后继续累加；服务不可用时仅隐藏数字，不影响下载；
 - 内容更新以主项目中的 `docs/` 为准，修改后同步到本仓库并提交即可。
 
 ## 联系

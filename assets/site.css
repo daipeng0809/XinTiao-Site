@@ -72,6 +72,16 @@ a:hover { text-decoration: underline; }
 
 .brand img { width: 30px; height: 30px; border-radius: 7px; }
 
+.brand-sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
 .nav {
     margin-left: auto;
     display: flex;
@@ -171,6 +181,20 @@ a:hover { text-decoration: underline; }
     border-color: var(--border);
 }
 .btn-ghost:hover { background: var(--card); text-decoration: none; }
+
+/* ---------- download counter ---------- */
+.btn .dl-count {
+    display: none;
+    padding-left: 9px;
+    border-left: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.btn .dl-count.show { display: inline-block; }
 
 /* ---------- sections ---------- */
 section { padding: 44px 0; }
@@ -306,6 +330,7 @@ pre code { background: transparent; color: var(--fg); padding: 0; }
 @media (max-width: 720px) {
     .nav { gap: 12px; }
     .nav a.hide-sm { display: none; }
+    .brand-sub { font-size: 11px; padding-left: 8px; }
     .hero { padding: 48px 0 36px; }
     .hero h1 { font-size: 30px; }
 }
