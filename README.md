@@ -12,10 +12,12 @@
 | 路径 | 内容 |
 | --- | --- |
 | `/` 或 `/index.html` | 项目主页（简体中文 / 繁体中文 / English） |
+| `/manual.html` | 使用说明（简体中文 / 繁体中文 / English，含 14 张英文界面截图） |
 | `/privacy.html` | 隐私政策（简体中文 / 繁体中文 / English） |
+| `/assets/manual/` | 使用说明引用的英文界面截图 |
 | `/downloads/` | Windows AOT 与 Linux 便携版 ZIP（按版本命名） |
 | `/robots.txt` | 搜索引擎抓取规则，声明站点地图地址 |
-| `/sitemap.xml` | 站点地图（主页与隐私政策） |
+| `/sitemap.xml` | 站点地图（主页、使用说明与隐私政策） |
 
 ## 部署
 
@@ -28,6 +30,7 @@
 发布地址：
 
 - https://daipeng0809.github.io/XinTiao-Site/
+- https://daipeng0809.github.io/XinTiao-Site/manual.html
 - https://daipeng0809.github.io/XinTiao-Site/privacy.html
 
 ## 说明

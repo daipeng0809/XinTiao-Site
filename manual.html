@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>XinTiao 使用说明 — 串口 / TCP / UDP 调试与协议解析</title>
+    <meta name="description" content="XinTiao（信息调试助手）完整使用说明：串口 / TCP / UDP 收发、数据校验、Modbus 报文与主站轮询、自定义协议（字节 / 文本）、自动应答、表达式脚本与数据回放，含示例报文、截图与常见问题。" />
+    <meta name="keywords" content="信息调试助手,XinTiao,使用说明,用户手册,串口调试,TCP 调试,UDP 调试,Modbus,自定义协议,自动应答,表达式脚本,数据回放" />
+    <link rel="canonical" href="https://daipeng0809.github.io/XinTiao-Site/manual.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="XinTiao 使用说明 — 串口 / TCP / UDP 调试与协议解析" />
+    <meta property="og:description" content="完整使用说明：收发、校验、Modbus、自定义协议、自动应答、脚本与回放，含示例报文与截图。" />
+    <meta property="og:url" content="https://daipeng0809.github.io/XinTiao-Site/manual.html" />
+    <meta property="og:image" content="https://daipeng0809.github.io/XinTiao-Site/assets/icon.png" />
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container inner">
+        <a class="brand" href="./">
+            <img src="assets/icon.png" alt="XinTiao 信息调试助手" />
+            <span>XinTiao</span>
+            <span class="brand-sub">信息调试助手</span>
+        </a>
+        <nav class="nav">
+            <a href="index.html" data-i18n="nav.home">返回主页</a>
+            <a href="privacy.html" data-i18n="nav.privacy">隐私政策</a>
+            <span class="lang-switch" role="group" aria-label="Language">
+                <button type="button" data-lang="zh-Hans">简</button>
+                <button type="button" data-lang="zh-Hant">繁</button>
+                <button type="button" data-lang="en">EN</button>
+            </span>
+        </nav>
+    </div>
+</header>
+
+<main class="manual-page">
+
+<!-- ==================== 简体中文 ==================== -->
+<div class="lang-block active" data-lang="zh-Hans">
+
+    <div class="manual-hero">
+        <h1>XinTiao 使用说明</h1>
+        <p class="meta">适用版本 V2.6.1 · 覆盖 Windows 与 Linux 桌面版 · 截图均取自英文界面，按钮名称在首次出现时给出中文对照</p>
+    </div>
+
+    <div class="manual-grid">
+
+        <nav class="manual-toc">
+            <strong>目录</strong>
+            <a href="#zh-s1">1. 快速开始</a>
+            <a href="#zh-s2">2. 连接与通道</a>
+            <a href="#zh-s3">3. 接收区</a>
+            <a href="#zh-s4">4. 发送区与文件传输</a>
+            <a href="#zh-s5">5. 数据校验</a>
+            <a href="#zh-s6">6. Modbus 报文工具</a>
+            <a href="#zh-s7">7. Modbus 主站轮询</a>
+            <a href="#zh-s8">8. 自定义协议</a>
+            <a href="#zh-s9">9. 自动应答与触发规则</a>
+            <a href="#zh-s10">10. 表达式脚本</a>
+            <a href="#zh-s11">11. 数据回放</a>
+            <a href="#zh-s12">12. 外观、配置与命令行</a>
+            <a href="#zh-s13">13. 常见问题</a>
+            <a href="#zh-s14">14. 附录：示例数据与 CRC 速查</a>
+        </nav>
+
+        <article class="manual-body">
+
+            <p>本页是 XinTiao（信息调试助手）的完整使用说明，按“连接 → 收发 → 校验 → 协议 → 自动化 → 回放”的顺序介绍每个功能，并给出可直接照抄的示例报文。文中示例数据全部取自公开资料：SIMCom SIM800 AT 指令手册中的 <code>AT+CSQ</code> / <code>AT+GMR</code> 应答、NMEA 0183 文档中的 <code>$GPGGA</code> / <code>$GPRMC</code> 例句，以及 Modbus 应用协议规范里的从站 0x11 读保持寄存器示例，不包含任何真实项目数据。</p>
+
+            <div class="note">
+                <strong>界面语言</strong>
+                软件界面支持简体中文、繁体中文与英文，“关于（About）”窗口内切换后立即生效。本页截图使用英文界面，因此文中按钮名称以英文为准，括号内为中文含义。
+            </div>
+
+            <h2 id="zh-s1">1. 快速开始</h2>
+
+            <h3>1.1 获取与安装</h3>
+            <ul>
+                <li><strong>Windows（推荐）</strong>：Microsoft Store 搜索 XinTiao 直接安装，或从主页下载便携 ZIP（x64，AOT，无需 .NET 运行时）。</li>
+                <li><strong>Linux（银河麒麟 / 统信等）</strong>：解压发布包后执行 <code>bash install.sh</code>，脚本会安装桌面图标并把当前用户加入 <code>dialout</code> / <code>uucp</code> 组，注销重新登录后串口权限生效。</li>
+            </ul>
+
+            <h3>1.2 主界面一览</h3>
+            <p>主窗口分为四块：左侧是连接页签（串口 / TCP / UDP），右上是接收区，右下是发送区，底部状态栏集中放功能入口与计数器。</p>
+            <figure>
+                <img src="assets/manual/main-window.png" alt="Main window with an AT command session" loading="lazy" />
+                <figcaption>图 1：主窗口。左侧为 TCP 客户端参数，右上接收区按帧显示收发记录，右下为发送区，底部是校验、Modbus、自定义协议、自动应答、配色与关于入口。</figcaption>
+            </figure>
+
+            <h3>1.3 第一次收发：AT 指令往返</h3>
+            <p>下面用一条 4G / 2G 模块最常见的查询指令演示完整流程（示例来自 SIMCom SIM800 系列 AT 指令手册）：</p>
+            <ol>
+                <li>左侧选择通道。串口设备选 <strong>Serial</strong>（串口），按模块要求设置波特率（常见 115200）、校验位、数据位与停止位，点击 <strong>Open Port</strong>（打开串口）；网络调试选 <strong>TCP</strong>，工作模式保持 <strong>Client (connect out)</strong>（客户端），填写对端 IP / 端口后点击 <strong>Connect</strong>（连接）。</li>
+                <li>右上角状态徽标变为绿色并显示 <code>TCP connected 127.0.0.1:18090</code> 之类的文字，表示连接成功。</li>
+                <li>在发送区保持 <strong>Text send</strong>（文本发送），打开 <strong>Append CRLF</strong>（加回车换行），输入 <code>AT+CSQ</code>，点击 <strong>Send</strong>（发送）。</li>
+                <li>接收区出现两行记录：<code>[TX 8B] AT+CSQ</code> 与 <code>[RX 19B] +CSQ: 22,99 OK</code>。其中 19 字节 = 11 个可见字符 <code>+CSQ: 22,99</code> + 2 个 CRLF + 2 个 CRLF + <code>OK</code> 2 字节 + 2 字节 CRLF。</li>
+            </ol>
+            <div class="note">
+                <strong>接收区前缀怎么读</strong>
+                <code>[RX nB]</code> 表示收到 n 字节并已按空闲时间成帧；<code>[TX nB]</code> 是发送回显（需打开“Show sent / 显示发送”）。若未开启分帧，接收行以 <code>=&gt; </code> 开头、发送回显以 <code>Sent=&gt; </code> 开头。
+            </div>
+
+            <h2 id="zh-s2">2. 连接与通道</h2>
+
+            <table>
+                <tr><th>通道</th><th>关键参数</th><th>说明</th></tr>
+                <tr>
+                    <td>Serial（串口）</td>
+                    <td>Port / Baud Rate / Parity / Data Bits / Stop Bits</td>
+                    <td>自动枚举本机串口；未连接时每 2 秒刷新列表，插拔会在接收区提示。打开失败会提示端口可能被占用或设备已拔出。</td>
+                </tr>
+                <tr>
+                    <td>TCP 客户端</td>
+                    <td>Local IP / Local Port、Remote IP / Remote Port</td>
+                    <td>本地端口填 0 表示由系统分配；本地 IP 填 0.0.0.0 表示任意网卡。点击 <strong>Connect</strong> 主动连接对端。</td>
+                </tr>
+                <tr>
+                    <td>TCP 服务端</td>
+                    <td>Mode 选择 <strong>Server (listen)</strong>、Local Port</td>
+                    <td>点击 <strong>Start Listening</strong> 开始监听，允许多个客户端接入；接收区汇总所有客户端的数据，发送时广播给全部客户端。协议传文件时可只发给指定目标客户端。</td>
+                </tr>
+                <tr>
+                    <td>UDP</td>
+                    <td>Local IP / Local Port、Remote IP / Remote Port</td>
+                    <td>绑定本地端口收发；打开后仍可修改对端 IP / 端口，修改立即生效。</td>
+                </tr>
+            </table>
+
+            <ul>
+                <li><strong>同一时刻只有一个通道处于打开状态</strong>：打开后其余页签自动锁定，避免多通道混收；关闭后恢复。</li>
+                <li>顶部状态徽标依次显示：未连接、已打开、监听中、正在断开，并附带串口名、对端地址或客户端数量。</li>
+                <li>需要断线自愈时，在“自动应答（Auto Reply）”窗口打开 <strong>Auto reconnect</strong>（自动重连），参见第 9 节。</li>
+                <li>关闭主窗口会关闭并释放当前通道。</li>
+            </ul>
+
+            <h2 id="zh-s3">3. 接收区</h2>
+
+            <table>
+                <tr><th>开关</th><th>作用</th></tr>
+                <tr><td>Paused / Live（已暂停 / 实时显示）</td><td>暂停只停止刷新接收框，接收线程、字节计数与“保存数据”照常运行；标题旁显示积压的字符数，恢复后一次性补齐。</td></tr>
+                <tr><td>Show sent / Hide sent（显示 / 不显示发送）</td><td>开启后自己发送的数据也回显在接收框，前缀 <code>[TX nB]</code> 或 <code>Sent=&gt; </code>。</td></tr>
+                <tr><td>Save data / Don't save（保存 / 不保存数据）</td><td>把接收框内容写入程序目录 <code>Data</code> 文件夹，文件名 <code>yyyy-MM-dd_HH-mm-ss.txt</code>；同时把原始字节流写入 <code>Raw_日期时间.bin</code>（不含方向与时间，包含轮询应答与文件协议 ACK）。</td></tr>
+                <tr><td>Show time / Hide time（显示 / 隐藏时间）</td><td>每行前显示毫秒级时间戳。</td></tr>
+                <tr><td>Text view / HEX view（文本 / HEX 显示）</td><td>文本按“关于”窗口设置的收发编码解码；HEX 显示原始字节。</td></tr>
+            </table>
+
+            <h3>3.1 显示上限与空闲分帧</h3>
+            <ul>
+                <li><strong>Display limit（显示上限）</strong>：在“关于（About）”窗口的“Display &amp; Encoding”里设置，可选 100K / 200K / 500K / 1M 字符或不限，默认 200K。超出后自动按整行丢弃最旧内容，标题旁提示“已达显示上限”，只影响显示，不影响计数、保存与协议解析。</li>
+                <li><strong>Frame timeout（分帧超时）</strong>：可选 20 / 50 / 100 / 200 ms。设置后，收到的字节在空闲达到该时间后合成一帧显示，每帧一行并带方向、时间与长度；连续数据不停时累计超过 64 KB 立即成帧。</li>
+            </ul>
+
+            <h3>3.2 查找与过滤</h3>
+            <ul>
+                <li><kbd>Ctrl</kbd> + <kbd>F</kbd> 或接收区右键菜单 <strong>Find</strong>（查找）打开查找栏；输入关键字后回车或点 <strong>Find next</strong>（查找下一个）循环定位，右侧显示匹配总数。</li>
+                <li>打开 <strong>Filter</strong>（过滤）后接收框只显示包含关键字的行，并随输入实时更新；<kbd>Esc</kbd> 或 <strong>Close</strong> 退出查找并自动取消过滤。</li>
+                <li>右键菜单提供 <strong>Copy</strong>（复制，<kbd>Ctrl</kbd> + <kbd>C</kbd>）与 <strong>Select all</strong>（全选，<kbd>Ctrl</kbd> + <kbd>A</kbd>）。</li>
+            </ul>
+            <p>底部状态栏实时统计 <strong>Sent</strong> / <strong>Received</strong> 字节数，<strong>Clear Received</strong>（清空接收）与 <strong>Clear Sent</strong>（清空发送）只清空对应区域与计数，不影响已保存的日志文件。</p>
+
+            <h2 id="zh-s4">4. 发送区与文件传输</h2>
+
+            <h3>4.1 单条数据</h3>
+            <ul>
+                <li><strong>Append CRLF / No CRLF</strong>（加 / 不加回车换行）：勾选后发送内容末尾自动追加 <code>0D 0A</code>，对单条与多行发送都生效。</li>
+                <li><strong>Text send / HEX send</strong>（文本 / HEX 发送）：只作用于单条数据页。HEX 输入允许空格、逗号、分号、短横线分隔以及 <code>0x</code> 前缀；长度为奇数或含非法字符时会指出具体字节位置。</li>
+                <li><strong>Timed Send</strong>（定时发送）：按 <strong>Interval</strong>（间隔，10～3 600 000 ms）循环发送，再次点击变为停止；未连接或内容为空时会给出提示。</li>
+            </ul>
+
+            <h3>4.2 多行数据</h3>
+            <p>点击发送区标题旁的 <strong>Multiple</strong>（多行数据）页签，每行都是独立的一条待发数据，可单独设置内容、HEX 与定时间隔，多个定时任务可同时运行。</p>
+            <figure>
+                <img src="assets/manual/multi-send.png" alt="Multiple send rows with HEX and intervals" loading="lazy" />
+                <figcaption>图 2：多行数据页。三行分别是文本 <code>AT</code>、文本 <code>AT+GMR</code> 与 HEX <code>01 03 00 00 00 0A C5 CD</code>，间隔 1000 / 2000 / 500 ms。</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Add Row</strong>（增加一行）/ <strong>Remove Last</strong>（删除末行）/ 行内 <strong>Delete</strong>（删除），至少保留一行。</li>
+                <li>行内容与设置随配置自动保存，下次启动自动恢复。</li>
+            </ul>
+
+            <h3>4.3 发送文件（裸流与协议传输）</h3>
+            <p>点击 <strong>Send File</strong>（发送文件）选择文件后，会弹出“发送选项”窗口：</p>
+            <figure class="narrow">
+                <img src="assets/manual/send-file.png" alt="Send File options with protocol transfer" loading="lazy" />
+                <figcaption>图 3：发送选项窗口。传输方式为协议传输，分块 512 字节、间隔 50 ms、ACK 超时 800 ms、最多重传 3 次，并显示所选文件与大小。</figcaption>
+            </figure>
+
+            <table>
+                <tr><th>项目</th><th>裸流（Raw）</th><th>协议传输（Protocol）</th></tr>
+                <tr><td>适用</td><td>对端只接收字节流、无需确认</td><td>需要可靠传输、对端能回 ACK</td></tr>
+                <tr><td>Payload</td><td>原始二进制 / HEX 文本</td><td>固定原始二进制</td></tr>
+                <tr><td>分块大小</td><td>1～65536 字节</td><td>1～65535 字节（每帧载荷）</td></tr>
+                <tr><td>分块间隔</td><td>0～60000 ms</td><td>0～60000 ms</td></tr>
+                <tr><td>重传</td><td>无</td><td>ACK 超时 50～60000 ms，最多重传 0～20 次</td></tr>
+                <tr><td>附加选项</td><td>HEX 文本可在每块末尾追加 CR LF</td><td>TCP 服务端可选择目标客户端（单播）</td></tr>
+            </table>
+
+            <h4>协议传输帧格式</h4>
+            <table>
+                <tr><th>字段</th><th>长度</th><th>说明</th></tr>
+                <tr><td>帧头</td><td>2</td><td>固定 <code>AA 55</code></td></tr>
+                <tr><td>类型</td><td>1</td><td><code>01</code> 数据帧、<code>02</code> ACK、<code>03</code> NAK（请求重传）</td></tr>
+                <tr><td>帧序号</td><td>2</td><td>小端，从 0 开始逐帧加 1，回绕后继续</td></tr>
+                <tr><td>载荷长度</td><td>2</td><td>小端，0～65535</td></tr>
+                <tr><td>载荷</td><td>n</td><td>文件内容（原始字节）</td></tr>
+                <tr><td>CRC16</td><td>2</td><td>小端，CRC-16/MODBUS（多项式 0xA001、初值 0xFFFF、结果不异或），覆盖“类型～载荷”</td></tr>
+            </table>
+            <p>示例：载荷为 <code>4F 4B</code>（“OK”）的第 0 帧为 <code>AA 55 01 00 00 02 00 4F 4B 7E 7F</code>；对端回同序号 ACK 为 <code>AA 55 02 00 00 00 00 5D C0</code>。发送端只有收到同序号 ACK 才发下一帧，超时未收到或收到同序号 NAK 时重发，超过“Max retries”即中止并提示。</p>
+            <ul>
+                <li>协议传输期间收到的应答帧不会显示在接收区，传输结束后恢复正常显示。</li>
+                <li>TCP 服务端使用协议传输时先选择 <strong>Target client</strong>（目标客户端），协议帧只发给它、也只认它的 ACK；目标断开时立即停止。</li>
+                <li>连接断开、服务端没有客户端、超过最大重传次数都会立即报错停止；发送中可点 <strong>Stop</strong>（停止）。</li>
+                <li>全部发送完成后，若打开“显示发送”，接收区会回显一条 <code>Sent file=&gt;</code> 记录。</li>
+            </ul>
+
+            <h2 id="zh-s5">5. 数据校验</h2>
+            <p>底部状态栏的 <strong>Checksum</strong>（校验计算）打开校验窗口。左侧选择校验类型，右侧输入数据，结果实时以 HEX / DEC / OCT / BIN 四种进制显示。</p>
+            <figure>
+                <img src="assets/manual/checksum.png" alt="Checksum window with CRC-16/MODBUS result" loading="lazy" />
+                <figcaption>图 4：校验窗口。输入 <code>01 03 00 00 00 0A</code>，算法选 CRC-16/MODBUS，结果为 0xCDC5（HEX 显示 <code>CD C5</code>，DEC 52677）。</figcaption>
+            </figure>
+
+            <h3>5.1 算法与参数</h3>
+            <table>
+                <tr><th>类型</th><th>可选算法</th><th>参数 / 说明</th></tr>
+                <tr><td>CheckSum (Sum)</td><td>8 位累加和、8 位累加和取反、8 位累加和补码、16 位累加和、16 位累加和取反</td><td>所有字节按无符号累加，按位宽截断</td></tr>
+                <tr><td>BCC (XOR)</td><td>8 位异或、8 位异或取反</td><td>所有字节逐字节异或</td></tr>
+                <tr><td>CRC</td><td>CRC-8、CRC-8/MAXIM、CRC-16/MODBUS、CRC-16/IBM(ARC)、CRC-16/CCITT-FALSE、CRC-16/XMODEM、CRC-16/X25、CRC-16/DNP、CRC-32(ISO-HDLC)</td><td>下拉框下方会显示当前算法的宽度、多项式、初值与结果异或值</td></tr>
+                <tr><td>LRC</td><td>LRC-8（Modbus ASCII）、LRC-16</td><td>取累加和的补码，按位宽截断</td></tr>
+            </table>
+
+            <h3>5.2 一组可核对的结果</h3>
+            <p>以输入 <code>01 03 00 00 00 0A</code>（6 字节）为例，各算法结果如下，可与其它工具交叉验证：</p>
+            <table>
+                <tr><th>算法</th><th>结果（HEX）</th><th>说明</th></tr>
+                <tr><td>8 位累加和</td><td><code>0E</code></td><td>0x01 + 0x03 + 0x0A = 0x0E</td></tr>
+                <tr><td>8 位累加和取反</td><td><code>F1</code></td><td>按位取反后保留低 8 位</td></tr>
+                <tr><td>8 位累加和补码</td><td><code>F2</code></td><td>0x100 − 0x0E</td></tr>
+                <tr><td>16 位累加和</td><td><code>00 0E</code></td><td>结果默认高字节在前</td></tr>
+                <tr><td>16 位累加和取反</td><td><code>FF F1</code></td><td></td></tr>
+                <tr><td>BCC 8 位异或</td><td><code>08</code></td><td>0x01 ^ 0x03 ^ 0x0A</td></tr>
+                <tr><td>BCC 取反</td><td><code>F7</code></td><td></td></tr>
+                <tr><td>LRC-8</td><td><code>F2</code></td><td>与 8 位累加和补码相同</td></tr>
+                <tr><td>LRC-16</td><td><code>FF F2</code></td><td></td></tr>
+                <tr><td>CRC-16/MODBUS</td><td><code>CD C5</code></td><td>数值 0xCDC5；追加到报文末尾时按低字节在前写成 <code>C5 CD</code></td></tr>
+            </table>
+
+            <h3>5.3 输入、字节序与转换</h3>
+            <ul>
+                <li><strong>HEX input / Text input</strong>：HEX 允许空格、逗号、分号分隔与 <code>0x</code> 前缀；文本按“关于”窗口里的收发编码（UTF-8 / GBK / ASCII）参与计算。</li>
+                <li><strong>Low byte first（小端）</strong>：只影响 HEX 结果的排列，方便直接粘贴到指令末尾；DEC / OCT / BIN 仍显示原值。单字节算法没有字节序概念，选项会自动禁用。</li>
+                <li><strong>Import</strong>（导入）：把主窗口“单条数据”发送框的内容与文本 / HEX 状态导入本窗口；<strong>Send to Main</strong>（发送到主窗口）把输入与模式填回发送框。</li>
+                <li><strong>HEX→BIN</strong>：把当前 HEX 输入保存为二进制文件；<strong>BIN→HEX</strong>：选择二进制文件（上限 256 KB）并把 HEX 填进输入框。</li>
+                <li>每个结果右侧都有 <strong>Copy</strong>（复制），另有 <strong>Copy All</strong>（复制全部）。</li>
+            </ul>
+
+            <h2 id="zh-s6">6. Modbus 报文工具</h2>
+            <p>底部状态栏的 <strong>Modbus</strong> 打开报文工具，左侧生成请求帧，右侧解析响应帧，左下角可进入“Modbus 主站轮询”。</p>
+            <figure>
+                <img src="assets/manual/modbus-tool.png" alt="Modbus frame builder and parser" loading="lazy" />
+                <figcaption>图 5：Modbus 工具。左侧按从站 17、功能码 03、起始地址 107、数量 3 生成 RTU 请求帧；右侧解析规范示例响应帧。</figcaption>
+            </figure>
+
+            <h3>6.1 报文结构</h3>
+            <table>
+                <tr><th>模式</th><th>帧结构</th><th>校验</th></tr>
+                <tr><td>Modbus RTU（CRC16）</td><td>从站地址(1) + PDU(n) + CRC16(2)</td><td>CRC-16/MODBUS，低字节在前</td></tr>
+                <tr><td>Modbus TCP（MBAP）</td><td>事务号(2) + 协议标识 0(2) + 长度(2) + 单元标识(1) + PDU(n)</td><td>无 CRC，解析时校验 MBAP 长度与协议标识</td></tr>
+            </table>
+
+            <h3>6.2 功能码与参数</h3>
+            <table>
+                <tr><th>功能码</th><th>名称</th><th>参数</th><th>数量限制</th></tr>
+                <tr><td>01</td><td>Read Coils 读线圈</td><td>起始地址、数量</td><td>1～2000</td></tr>
+                <tr><td>02</td><td>Read Discrete Inputs 读离散输入</td><td>起始地址、数量</td><td>1～2000</td></tr>
+                <tr><td>03</td><td>Read Holding Registers 读保持寄存器</td><td>起始地址、数量</td><td>1～125</td></tr>
+                <tr><td>04</td><td>Read Input Registers 读输入寄存器</td><td>起始地址、数量</td><td>1～125</td></tr>
+                <tr><td>05</td><td>Write Single Coil 写单个线圈</td><td>地址、写入值（0 关 / 1 开）</td><td>值仅 0 或 1</td></tr>
+                <tr><td>06</td><td>Write Single Register 写单个寄存器</td><td>地址、写入值</td><td>0～65535</td></tr>
+                <tr><td>0F</td><td>Write Multiple Coils 写多个线圈</td><td>起始地址、数量、多写数据（HEX）</td><td>1～1968，字节数 = ceil(数量/8)</td></tr>
+                <tr><td>10</td><td>Write Multiple Registers 写多个寄存器</td><td>起始地址、数量、多写数据（HEX）</td><td>1～123，字节数 = 数量×2</td></tr>
+            </table>
+            <p>切换功能码时表单会自动显隐：读类显示“数量”，05 / 06 显示“写入值”，0F / 10 显示“数量”与“多写数据”；多写数据的字节数必须与数量匹配，否则生成区会直接提示需要的字节数。</p>
+
+            <h3>6.3 两个可核对的示例</h3>
+            <p><strong>请求</strong>：从站 17（0x11）、功能码 03、起始地址 107（0x006B）、数量 3（0x0003）。生成的 RTU 帧为：</p>
+            <pre><code>11 03 00 6B 00 03 76 87</code></pre>
+            <p><strong>响应</strong>：从站 17 返回 3 个寄存器，帧为：</p>
+            <pre><code>11 03 06 AE 41 56 52 43 40 49 AD</code></pre>
+            <p>解析结果依次显示：从站地址=17、<code>CRC check passed</code>、功能码 0x03（Read Holding Registers）、字节数=6，并列出三个寄存器值 <code>0xAE41=44609</code>、<code>0x5652=22098</code>、<code>0x4340=17216</code>。这两个报文来自 Modbus 应用协议规范的示例；同样的请求换成 TCP 模式则生成 <code>00 01 00 00 00 06 11 03 00 6B 00 03</code>（无 CRC）。</p>
+
+            <h3>6.4 异常响应</h3>
+            <p>当功能码最高位为 1（如 0x83）时按异常响应解析，异常码含义如下：</p>
+            <table>
+                <tr><th>异常码</th><th>含义</th><th>常见原因</th></tr>
+                <tr><td>01</td><td>Illegal function 非法功能</td><td>从站不支持该功能码</td></tr>
+                <tr><td>02</td><td>Illegal data address 非法数据地址</td><td>起始地址 + 数量超出从站地址空间</td></tr>
+                <tr><td>03</td><td>Illegal data value 非法数据值</td><td>数量或多写数据长度不合法</td></tr>
+                <tr><td>04</td><td>Slave device failure 从站设备故障</td><td>从站内部错误</td></tr>
+                <tr><td>05</td><td>Acknowledge 已确认（处理中）</td><td>从站已接收，需要较长时间处理</td></tr>
+                <tr><td>06</td><td>Slave device busy 从站忙</td><td>从站正在执行长任务</td></tr>
+                <tr><td>08</td><td>Memory parity error 存储奇偶校验错</td><td>从站存储区异常</td></tr>
+                <tr><td>0A</td><td>Gateway path unavailable 网关路径不可用</td><td>网关未配置好目标设备</td></tr>
+                <tr><td>0B</td><td>Gateway target failed to respond 网关目标无响应</td><td>目标设备离线</td></tr>
+            </table>
+            <p>生成区下方会提示帧长，例如“8 bytes (slave address + PDU + CRC16)”；<strong>Copy Frame</strong> 复制报文，<strong>Send to Main</strong> 把报文填进主窗口发送框并切换为 HEX 发送。</p>
+
+            <h2 id="zh-s7">7. Modbus 主站轮询</h2>
+            <p>在 Modbus 窗口左下角点击 <strong>Modbus Master Polling</strong>（Modbus 主站轮询）打开轮询面板，按表格周期性读取从站数据。</p>
+            <figure>
+                <img src="assets/manual/modbus-polling.png" alt="Modbus master polling with three poll items" loading="lazy" />
+                <figcaption>图 6：主站轮询。三行分别是读保持寄存器（2 个 uint16）、读输入寄存器（float32）与读线圈（8 位），状态为 OK 并显示读取耗时。</figcaption>
+            </figure>
+
+            <table>
+                <tr><th>区域</th><th>字段</th><th>说明</th></tr>
+                <tr><td>工具栏</td><td>Interval / Timeout / Retries</td><td>轮询间隔 100～60000 ms；单次响应超时 50～10000 ms；超时或响应无效时的重试次数 0～10</td></tr>
+                <tr><td>轮询项</td><td>On / Slave / Function / Start / Qty</td><td>站号 1～247；功能码仅支持 01 / 02 / 03 / 04；数量限制与上一节相同</td></tr>
+                <tr><td>轮询项</td><td>Data type / Word order</td><td>uint16 / int16 / uint32 / int32 / float32；32 位类型需要偶数个寄存器，字序可选 Big-endian（高字在前）或 Word-swapped（字交换）</td></tr>
+                <tr><td>结果</td><td>Status / Value</td><td>OK 显示耗时；失败为 Timeout、Invalid response 或 Device exception: 异常码；Value 按数据类型与字序显示</td></tr>
+            </table>
+
+            <ul>
+                <li><strong>帧格式随连接方式变化</strong>：串口与 UDP 使用 Modbus RTU（带 CRC16），TCP 客户端与服务端使用 Modbus TCP（MBAP）。这也是很多人“用网口连 Modbus 却一直超时”的原因——先用第 6 节工具确认真实报文格式。</li>
+                <li><strong>TCP 服务端</strong>需要在顶部选择 <strong>Target client</strong>（目标客户端），请求只发给它，也只解析它的应答，其余客户端数据仍照常显示。</li>
+                <li><strong>接收接管</strong>：轮询期间应答帧由轮询器接管，不刷主窗口接收区；停止轮询或关闭窗口后自动恢复。与文件协议传输互斥：协议传输中不能启动轮询，轮询中不能用协议传文件。</li>
+                <li><strong>单次写入</strong>：选择 05（线圈，0 / 1）或 06（寄存器）并填写地址与值，点击 <strong>Write</strong>；轮询进行中不可写入。结果提示写入成功、超时、设备异常或响应无效。</li>
+                <li>线路回显、干扰或残留应答会被逐字节丢弃并重新对齐，不会卡住轮询；连接断开时轮询自动停止并提示。</li>
+                <li>轮询项与间隔 / 超时 / 重试随配置保存，下次打开自动恢复。</li>
+            </ul>
+
+            <h2 id="zh-s8">8. 自定义协议</h2>
+            <p>底部状态栏的 <strong>Custom Protocol</strong>（自定义协议）把接收到的字节按你定义的帧结构切分、校验并转换成字段，是处理私有二进制协议和文本协议的核心功能。</p>
+
+            <h3>8.1 窗口、总开关与协议列表</h3>
+            <figure>
+                <img src="assets/manual/custom-protocol.png" alt="Custom protocol window with two parsed protocols" loading="lazy" />
+                <figcaption>图 7：自定义协议窗口。左侧是两个协议（一个字节协议、一个文本协议），右侧同时显示原始帧（Raw =&gt;）与解析结果，底部统计接收字节、帧数与错误数。</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Master: On / Off</strong>（总开关）：打开后主窗口才把收到的数据转发到本窗口解析；关闭后停止接收转发。窗口关闭时也停止转发。</li>
+                <li><strong>Enable</strong>（启用）：每个协议独立勾选。新建协议默认不启用，需要手动勾选才会参与解析；协议越多解析越慢。</li>
+                <li>列表中的 <strong>Edit</strong>（编辑）/ <strong>Generate</strong>（生成数据）/ <strong>Curve</strong>（曲线，需在编辑时勾选曲线）/ <strong>Delete</strong>（删除，会二次确认）。</li>
+                <li><strong>Import / Export</strong>（导入 / 导出）：在 CIF 文件之间迁移协议配置；导入前会确认覆盖并重新加载解析器，导出前会自动保存当前配置。</li>
+                <li><strong>Show raw</strong>（显示原始数据）/ <strong>Save raw</strong>（保存原始）/ <strong>Save parsed</strong>（保存解析）：保存的文件位于程序目录 <code>Data</code>，命名为 <code>Data_日期_时间_原始.txt</code> 与 <code>Data_日期_时间_解析.txt</code>。</li>
+                <li>底部状态行统计“已接收字节 · 已解析帧数 · 错误帧数”。</li>
+            </ul>
+
+            <h3>8.2 字节形式</h3>
+            <p>字节形式的帧按 <strong>帧头 + 长度字段（可选）+ 数据区 + 校验（可选）+ 帧尾（可选）</strong> 排列，所有结构值都以 HEX 填写。</p>
+            <figure>
+                <img src="assets/manual/protocol-editor.png" alt="Custom protocol editor for a byte protocol" loading="lazy" />
+                <figcaption>图 8：字节协议的编辑窗口。帧头 <code>11 03</code>，长度方式“From Length Field”（长度字段 1 字节、大端、修正 0），三个字段从数据区偏移 0 / 2 / 4 读取；校验与曲线设置在同一窗口下方。</figcaption>
+            </figure>
+
+            <h4>帧结构与长度</h4>
+            <table>
+                <tr><th>设置</th><th>含义</th></tr>
+                <tr><td>Header / Tail</td><td>帧头 / 帧尾，HEX 字符串，可留空。留空帧头时按字节流顺序切帧，容易误判，建议至少设置帧头。</td></tr>
+                <tr><td>Length mode：Fixed</td><td>固定长度填的是<strong>整帧字节数</strong>（含帧头 / 校验 / 帧尾），数据区 = 整帧 − 帧头 − 校验 − 帧尾；填 0 表示由帧尾决定帧结束。</td></tr>
+                <tr><td>Length mode：From Length Field</td><td>读取帧内的长度字段：<strong>Field Offset</strong> 是长度字段相对帧头结束位置的偏移（0 = 紧跟帧头），<strong>Field Size</strong> 1～4 字节，可选大端 / 小端，<strong>Length Adjust</strong> 为修正值：数据区长度 = 长度字段值 + 修正。若长度值把 2 字节校验也算进去，就填 −2。</td></tr>
+                <tr><td>Field Offset（字段偏移基准）</td><td>决定字段列表里偏移的起点：<em>Relative to data area</em>（相对数据区，默认）或 <em>Relative to whole frame</em>（相对整帧，从帧头第 0 字节算）。</td></tr>
+            </table>
+            <div class="warn">
+                <strong>偏移不要压到帧结构上</strong>
+                选择“相对整帧”时，字段不能覆盖帧头、长度字段、校验位与帧尾，生成数据时会被拒绝并提示 “Field … overlaps the header / length field / checksum / tail”。
+            </div>
+
+            <h4>校验</h4>
+            <ul>
+                <li>可选算法：8 位累加和（Sum8）、8 位异或（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32。</li>
+                <li><strong>Include header in checksum</strong>（校验是否包含帧头）；<strong>Checksum Byte Order</strong>（校验值在帧中的字节序），Modbus 类协议通常是低字节在前。</li>
+                <li>校验值位于数据区之后、帧尾之前；解析时不一致会给出 “Checksum failed …: computed 0x…, frame 0x…”。</li>
+            </ul>
+
+            <h4>字段类型</h4>
+            <table>
+                <tr><th>类型</th><th>占用字节</th><th>解析方式</th></tr>
+                <tr><td><code>uint8</code> / <code>int8</code></td><td>1</td><td>无符号 / 有符号字节</td></tr>
+                <tr><td><code>uint16</code> / <code>int16</code></td><td>2</td><td>按字段的大端 / 小端设置读取</td></tr>
+                <tr><td><code>uint32</code> / <code>int32</code> / <code>float32</code></td><td>4</td><td>整数或 IEEE-754 单精度浮点</td></tr>
+                <tr><td><code>float64</code></td><td>8</td><td>双精度浮点</td></tr>
+                <tr><td><code>ascii</code></td><td>Length 字节</td><td>按 UTF-8 解码，尾部 <code>00</code> 自动去掉</td></tr>
+                <tr><td><code>hex</code></td><td>Length 字节</td><td>原样显示为 HEX</td></tr>
+            </table>
+            <p>数值字段的偏移与长度限制在 0～65535；字符 / HEX 字段必须填写 Length；字段名用于显示与曲线，重名会自动追加序号。</p>
+
+            <h4>完整示例：Modbus RTU 应答</h4>
+            <p>把第 6 节的应答帧当作自定义协议解析，配置如下：</p>
+            <table>
+                <tr><th>项目</th><th>值</th></tr>
+                <tr><td>Data Format</td><td>Bytes (HEX)</td></tr>
+                <tr><td>Header / Tail</td><td><code>11 03</code> / 空</td></tr>
+                <tr><td>Length mode</td><td>From Length Field：Offset 0、Size 1、Big-endian、Adjust 0</td></tr>
+                <tr><td>Checksum</td><td>CRC-16/MODBUS，Include header = 是，Little-endian</td></tr>
+                <tr><td>字段</td><td>Temperature x100（uint16 @0）、Humidity x100（uint16 @2）、Pressure x10（uint16 @4），偏移相对数据区</td></tr>
+            </table>
+            <p>当设备返回温度 28.40 ℃、湿度 41.20 %RH、气压 1013.2 hPa 时，数据区为 <code>0B 18 10 18 27 94</code>，整帧为：</p>
+            <pre><code>11 03 06 0B 18 10 18 27 94 53 54</code></pre>
+            <p>解析结果：</p>
+            <pre><code>21:05:11.111 Raw =&gt; 11 03 06 0B 18 10 18 27 94 53 54
+21:05:11.111 [Modbus RTU Reply] Temperature x100=2840  Humidity x100=4120  Pressure x10=10132</code></pre>
+            <p>字段值本身不做单位换算，乘 0.01 之类的缩放请在阅读时换算，或直接按“原始寄存器值”命名（如 <code>Temperature x100</code>）。</p>
+
+            <h3>8.3 文本形式</h3>
+            <p>文本协议适合 <code>KEY:VALUE</code>、CSV、NMEA 之类的行文本，帧头 / 帧尾直接填文本，支持 <code>\r</code>、<code>\n</code>、<code>\t</code> 转义；不填帧尾时按换行切帧。</p>
+            <table>
+                <tr><th>设置</th><th>说明</th></tr>
+                <tr><td>Separators（分隔符）</td><td>默认 <code>,;|\t</code>（逗号、分号、竖线、制表符）。直接输入空格即按空格切分：连续空格按一个处理，首尾空格不产生空项。</td></tr>
+                <tr><td>Field Offset（文本）</td><td>填“第几个分割项”，从 0 开始。例如第 3 项填 2。</td></tr>
+                <tr><td>Field key（字段头）</td><td>可选，如 <code>temp:</code>。填了字段头就按关键字取值（跳过 <code>:</code> <code>=</code> 与空格），不再按分割项；同一协议里所有字段必须统一用字段头或统一用序号，混用会拒绝生成。</td></tr>
+                <tr><td>文本校验</td><td>勾选校验后，帧尾之前用 <code>*</code> 分隔十六进制校验值（不足位数补 0）。默认校验范围是 <code>*</code> 之前的数据区，可勾选把帧头也算进去。</td></tr>
+            </table>
+
+            <h4>示例一：CSV 行</h4>
+            <p>协议配置：Header <code>WX,</code>、Tail 空、Separators <code>,</code>；字段 Station（ascii，序号 0）、Temperature（float32，序号 1）、Humidity（float32，序号 2）、Pressure（float32，序号 3）。设备上报：</p>
+            <pre><code>WX,ST01,23.5,41.2,1013.2</code></pre>
+            <p>解析结果：<code>[Weather Line] Station=ST01  Temperature=23.5  Humidity=41.2  Pressure=1013.2</code>。</p>
+
+            <h4>示例二：带 Sum8 校验的文本帧</h4>
+            <p>保持上面的配置，勾选校验并选择 Sum8（8 位累加和）、不包含帧头。上例数据区 <code>ST01,23.5,41.2,1013.2</code> 的累加和为 <code>0x3E</code>，因此完整帧为：</p>
+            <pre><code>WX,ST01,23.5,41.2,1013.2*3E</code></pre>
+            <p>如果勾选“包含帧头”，则范围变成 <code>WX,ST01,23.5,41.2,1013.2</code>，累加和为 <code>0x19</code>，帧尾应为 <code>*19</code>。NMEA 语句的 <code>*47</code> 属于同一类写法（异或校验、不含 <code>$</code>）：把 <code>$GPGGA,</code> 作为帧头、校验范围不含帧头、算法选 Xor8，<code>*</code> 之前数据区的异或值正好是 <code>47</code>。</p>
+
+            <h3>8.4 解析失败的常见提示</h3>
+            <table>
+                <tr><th>提示</th><th>原因</th><th>处理</th></tr>
+                <tr><td>Header is not valid HEX / Tail is not valid HEX</td><td>字节协议的帧头 / 帧尾填了非十六进制字符</td><td>改成 <code>AA 55</code> 这类写法，允许空格与 <code>0x</code></td></tr>
+                <tr><td>Length field position … exceeds the … limit</td><td>长度字段偏移过大</td><td>确认偏移是相对帧头结束位置</td></tr>
+                <tr><td>Abnormal length value (raw …, adjusted …)</td><td>读到的长度值不合理，多半是帧头错位</td><td>检查帧头是否唯一、是否漏掉前置字节</td></tr>
+                <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>校验范围或算法不对</td><td>确认是否包含帧头、字节序、算法变体</td></tr>
+                <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>字段偏移 + 长度超过数据区</td><td>调整偏移或长度方式</td></tr>
+                <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>文本序号超出实际分割项</td><td>检查分隔符与序号</td></tr>
+                <tr><td>No *XX checksum found before the tail</td><td>文本协议启用了校验但帧里没有 <code>*</code></td><td>补上 <code>*校验</code> 或关闭校验</td></tr>
+                <tr><td>Receive buffer overflow; the oldest data was dropped</td><td>长时间找不到帧头，缓冲被顶满</td><td>检查帧头 / 帧尾 / 长度设置</td></tr>
+            </table>
+            <p>失败的行会同时给出原始帧，格式为 <code>时间 [协议名] parse error: 原因; raw: 原始字节</code>，方便直接对照设备文档。</p>
+
+            <h3>8.5 数据生成</h3>
+            <p>协议列表中的 <strong>Generate</strong>（生成）打开生成窗口，按字段填写值，窗口实时组帧。</p>
+            <figure class="narrow">
+                <img src="assets/manual/data-generator.png" alt="Protocol data generator with generated frame" loading="lazy" />
+                <figcaption>图 9：数据生成窗口。温度按步长递增、湿度在范围内随机，底部实时显示生成的 11 字节帧；可直接发送、定时发送或送进主窗口发送框。</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Mode</strong>：Manual（手动）、Random（随机，按 Min / Max 取值）、Increment（递增，按 Step 在 Min / Max 内回绕）。随机与递增在每次发送成功后更新，配合定时发送可以让曲线连续变化。</li>
+                <li>帧头、长度字段、校验与帧尾由协议定义自动填充；文本框未设置帧尾时生成结果自动追加换行，保证能被自己回读。</li>
+                <li><strong>Send to Main</strong>（发送到主窗口）把生成帧填入发送框；生成帧留在发送框期间，单条发送不会追加回车换行，修改内容后恢复按开关处理。</li>
+                <li><strong>Timed Send</strong>（定时发送）按间隔连续发送；<strong>Send</strong> 立即发送一次，均使用主窗口当前连接。</li>
+                <li>字段值、模式、步长与范围保存在 <code>CustomProtocols.cif</code>，下次打开自动恢复；若下一帧无法生成，会保留上一次有效值继续定时发送并在状态行提示。</li>
+            </ul>
+
+            <h3>8.6 曲线</h3>
+            <p>编辑协议时勾选 <strong>Curve</strong>，并在字段列表中勾选要绘制的数值字段；协议行的 <strong>Curve</strong> 按钮才会可用。曲线窗口 X 轴为接收时间，支持勾选显示哪几条曲线、<strong>Clear Data</strong>（清空数据）、滚轮缩放与拖动，配色跟随主程序主题。</p>
+            <figure>
+                <img src="assets/manual/protocol-curve.png" alt="Protocol curve window with two series" loading="lazy" />
+                <figcaption>图 10：协议曲线。温度与湿度两条曲线来自同一个字节协议的两个字段，底部显示曲线数与数据点数。</figcaption>
+            </figure>
+
+            <h3>8.7 保存与导入导出</h3>
+            <ul>
+                <li>“Save raw / Save parsed” 打开后，解析窗口内产生的数据会实时写入 <code>Data</code> 目录，便于事后用脚本或 Excel 分析。</li>
+                <li>协议配置保存在 <code>Config/CustomProtocols.cif</code>，与 <code>AppConfig.cif</code> 同目录；启动时自动加载。</li>
+                <li>需要交付给同事时，用 <strong>Export</strong> 导出 CIF，对方用 <strong>Import</strong> 导入即可，无需手工重建字段。</li>
+            </ul>
+
+            <h2 id="zh-s9">9. 自动应答与触发规则</h2>
+            <p>底部状态栏的 <strong>Auto Reply</strong>（自动应答）窗口提供三件事：命中内容自动回发、超时未应答自动重发、连接断开自动重连；右上角的 <strong>Scripting</strong>（脚本化）进入表达式脚本窗口（见第 10 节）。</p>
+            <figure>
+                <img src="assets/manual/auto-reply.png" alt="Auto reply window with reply and resend rules" loading="lazy" />
+                <figcaption>图 11：自动应答窗口。三条应答规则（AT+CSQ、PING、Modbus 读请求）与一条超时重发规则；底部状态显示“Auto-replied with 4 bytes”。</figcaption>
+            </figure>
+
+            <h3>9.1 应答规则（Reply rules）</h3>
+            <table>
+                <tr><th>列</th><th>说明</th></tr>
+                <tr><td>On</td><td>是否启用该行</td></tr>
+                <tr><td>Match / Pattern</td><td>匹配方式 <strong>Text</strong>（按当前收发编码的文本）或 <strong>HEX</strong>（按字节），以及匹配内容。匹配语义是“包含”：文本区分大小写，HEX 按连续字节序列查找，匹配内容不能为空</td></tr>
+                <tr><td>Reply as / Reply</td><td>回发方式与内容，同样支持 Text / HEX；HEX 允许空格与 <code>0x</code> 前缀</td></tr>
+                <tr><td>Delay</td><td>收到后延迟多少毫秒再回发，0 表示立即发送（0～60000）</td></tr>
+                <tr><td>Cooldown</td><td>同一规则的冷却时间（0～3 600 000 ms），冷却期内不重复触发，避免对端连发时被刷屏</td></tr>
+            </table>
+
+            <p>图中三条规则及含义：</p>
+            <table>
+                <tr><th>Match</th><th>Reply</th><th>说明</th></tr>
+                <tr>
+                    <td>Text <code>AT+CSQ</code></td>
+                    <td>HEX <code>2B 43 53 51 3A 20 32 32 2C 39 39 0D 0A 0D 0A 4F 4B 0D 0A</code></td>
+                    <td>模拟 SIM800 的应答：<code>+CSQ: 22,99\r\n\r\nOK\r\n</code>，共 19 字节。文本要带回车换行时，用 HEX 写 <code>0D 0A</code> 最直观</td>
+                </tr>
+                <tr>
+                    <td>Text <code>PING</code></td>
+                    <td>Text <code>PONG</code></td>
+                    <td>最简单的文本心跳应答</td>
+                </tr>
+                <tr>
+                    <td>HEX <code>01 03 00 00 00 02</code></td>
+                    <td>HEX <code>01 03 04 12 34 56 78 81 07</code></td>
+                    <td>模拟 Modbus 从站：收到“读 2 个保持寄存器”的请求（匹配不必写 CRC），延迟 20 ms 回 2 个寄存器 <code>0x1234</code> / <code>0x5678</code> 的合法应答（末尾 <code>81 07</code> 为 CRC16）</td>
+                </tr>
+            </table>
+            <div class="note">
+                <strong>匹配与限流</strong>
+                文本匹配区分大小写且要求当前编码能解出该文本；HEX 匹配是字节子串查找，所以可以只写请求的前几个字节。窗口内每秒最多发送 50 帧，超过会跳过并记录 “Sending too frequently; skipped”。
+            </div>
+
+            <h3>9.2 超时重发规则（Resend rules）</h3>
+            <table>
+                <tr><th>列</th><th>说明</th></tr>
+                <tr><td>Send as / Send</td><td>主动发送的方式（Text / HEX）与内容</td></tr>
+                <tr><td>Expect / Expect data</td><td>期望的应答类型：<strong>None (any data)</strong> 表示收到任意数据都算应答；也可选 Text / HEX 并按包含匹配</td></tr>
+                <tr><td>Interval</td><td>每轮发送间隔（100～3 600 000 ms）</td></tr>
+                <tr><td>Timeout</td><td>等待应答的超时（50～60000 ms）</td></tr>
+                <tr><td>Retries</td><td>超时后的重发次数（0～10），耗尽后等待下一轮</td></tr>
+                <tr><td>Status</td><td>实时状态：Sent; waiting for response、Response received、Resend 1/2、No response; waiting for the next cycle、Sending too frequently; skipped</td></tr>
+            </table>
+            <p>图中重发规则示例：每 3000 ms 发送文本 <code>AT</code>，600 ms 内没收到 <code>OK</code> 就重发，最多 2 次；收到 <code>OK</code> 后结束本次等待，按间隔进入下一轮。行首的 On 未勾选，所以只展示配置不实际发送。</p>
+
+            <h3>9.3 自动重连（Auto reconnect）</h3>
+            <ul>
+                <li><strong>Reconnect interval</strong>：重连间隔 500～60000 ms；<strong>Max attempts</strong>：最大尝试次数 0～100，0 表示不限（输入框右侧显示 Unlimited）。</li>
+                <li>TCP 客户端对端断开或通道发生错误时自动重连，重连期间不弹错误框，状态栏显示重连进度与结果（Connection lost; reconnecting…、Reconnect attempt n failed、Reconnected、Reconnect failed; stopped）。</li>
+                <li>手动打开 / 关闭连接会取消自动重连；若重连尝试正在执行，手动打开会等该次尝试结束后再执行，避免同时占用通道。</li>
+                <li>与应答 / 重发规则不同，自动重连设置对“当前和下一次连接”持续生效；应答与重发规则在关闭本窗口后停止执行（配置保留）。</li>
+            </ul>
+
+            <h3>9.4 接收探针与轮询接管</h3>
+            <ul>
+                <li>应答 / 重发 / 脚本通过“接收探针”观察数据，只读取不影响接收区显示；已发送与已接收内容仍照常记录。</li>
+                <li>Modbus 主站轮询进行时，应答帧由轮询器接管，探针收不到数据，窗口底部显示“Polling takeover: reply / resend rules paused”，停止轮询后自动恢复。</li>
+                <li>规则与两个总开关随 <code>AppConfig.cif</code> 保存，下次打开自动恢复。</li>
+            </ul>
+
+            <h2 id="zh-s10">10. 表达式脚本</h2>
+            <p>在自动应答窗口右上角点击 <strong>Scripting</strong>（脚本化）打开脚本窗口：收到匹配内容时按行执行脚本，可计算校验、记录日志并自动发送。</p>
+            <figure>
+                <img src="assets/manual/scripting.png" alt="Scripting window with rule, script and output" loading="lazy" />
+                <figcaption>图 12：脚本窗口。规则 Pattern 留空表示任意接收数据都触发；脚本计算 CRC16、发送 Modbus 请求并累计触发次数，输出区显示两次执行结果。</figcaption>
+            </figure>
+
+            <h3>10.1 触发与执行</h3>
+            <ul>
+                <li>每条规则包含：启用、触发方式（Text / HEX）、Pattern（留空 = 任意接收数据）、Cooldown（同一规则的最小触发间隔，毫秒）与脚本文本。</li>
+                <li>脚本按行解释，每行一条语句；<code>#</code> 开头为注释。执行结果显示在规则下方（如 <code>Done: sent 1 time(s)</code>）或 <code>Script error: Line n: 原因</code>。</li>
+                <li>输出面板按时间与规则序号记录 <code>log</code> 输出，最多保留 400 行，可点 <strong>Clear</strong> 清空。</li>
+                <li>关闭脚本窗口（或自动应答窗口）后脚本停止执行，配置保留；轮询接管期间脚本暂停。</li>
+            </ul>
+
+            <h3>10.2 变量与语句</h3>
+            <table>
+                <tr><th>变量</th><th>含义</th></tr>
+                <tr><td><code>rx</code></td><td>本次触发块的文本（按当前收发编码解码）</td></tr>
+                <tr><td><code>rxhex</code></td><td>本次触发块的 HEX 字符串，如 <code>AA 55 01</code></td></tr>
+                <tr><td><code>rxlen</code></td><td>本次触发块的字节数</td></tr>
+                <tr><td><code>n</code></td><td>该规则第几次触发（从 1 开始）</td></tr>
+                <tr><td><code>t</code></td><td>窗口启动至今的毫秒数</td></tr>
+            </table>
+            <table>
+                <tr><th>语句</th><th>说明</th></tr>
+                <tr><td><code>let 名 = 表达式</code> / <code>set 名 = 表达式</code></td><td>赋值；变量名以字母或下划线开头，只含字母、数字、下划线</td></tr>
+                <tr><td><code>send 表达式</code></td><td>按当前收发编码把文本发送出去</td></tr>
+                <tr><td><code>sendhex 表达式</code></td><td>把表达式结果当作 HEX 字符串发送（支持空格、逗号、短横线与 <code>0x</code>）</td></tr>
+                <tr><td><code>log 表达式</code></td><td>写入输出面板</td></tr>
+                <tr><td><code>if 条件 : 动作</code></td><td>条件为真时执行冒号后的动作；动作为 <code>send</code> / <code>sendhex</code> / <code>log</code></td></tr>
+                <tr><td><code>stop</code></td><td>立即结束本次脚本</td></tr>
+            </table>
+
+            <h3>10.3 表达式与内置函数</h3>
+            <ul>
+                <li>字面量：数字（含 <code>0x1F</code> 十六进制）、字符串（单 / 双引号，支持 <code>\n</code> <code>\r</code> <code>\t</code> <code>\\</code> <code>\"</code> <code>\'</code> <code>\xNN</code>）。</li>
+                <li>运算符：<code>+ - * / %</code>、比较 <code>== != &lt; &lt;= &gt; &gt;=</code>、逻辑 <code>&amp;&amp; || !</code>、三元 <code>? :</code> 与括号。<code>+</code> 只有一方是字符串时做拼接；<code>==</code> 有一方是字符串时按文本比较，否则按数字比较；其余运算按数字计算。</li>
+                <li>条件为真：非空字符串或非零数值。</li>
+            </ul>
+            <table>
+                <tr><th>函数</th><th>参数</th><th>返回</th></tr>
+                <tr><td><code>len(x)</code></td><td>文本或数字</td><td>文本按当前编码的字节数（数字按文本长度）</td></tr>
+                <tr><td><code>hex(x)</code></td><td>文本</td><td>按当前编码编码后转成大写 HEX 字符串（如 <code>41 42</code>），上限 30000 字节</td></tr>
+                <tr><td><code>unhex(x)</code></td><td>HEX 字符串</td><td>按当前编码解码成文本；非法 HEX 报错</td></tr>
+                <tr><td><code>sub(s, start, len)</code></td><td>文本、起始下标、长度</td><td>按字符截取子串（越界自动收敛）</td></tr>
+                <tr><td><code>subhex(h, start, n)</code></td><td>HEX、起始序号、个数</td><td>按空格 / 逗号 / 短横线切分后取 n 个字节，用空格连接并转大写</td></tr>
+                <tr><td><code>upper(s)</code> / <code>lower(s)</code> / <code>trim(s)</code></td><td>文本</td><td>转大写 / 转小写 / 去首尾空白</td></tr>
+                <tr><td><code>num(x)</code></td><td>文本</td><td>解析 <code>0x</code> 十六进制或十进制 / 小数，无法解析返回 0</td></tr>
+                <tr><td><code>str(x)</code></td><td>任意</td><td>转成文本</td></tr>
+                <tr><td><code>rep(s, n)</code></td><td>文本、次数</td><td>重复 n 次（n 限制在 0～1000，结果不超过 100000 字符）</td></tr>
+                <tr><td><code>crc16(hex)</code></td><td>HEX 字符串</td><td>CRC-16/MODBUS，返回低字节在前的大写 HEX，如 <code>C5 CD</code></td></tr>
+                <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX 字符串</td><td>单字节异或 / 累加和，返回两位大写 HEX</td></tr>
+                <tr><td><code>rand(a, b)</code></td><td>整数 a、b</td><td>[a, b] 内随机整数</td></tr>
+                <tr><td><code>now()</code></td><td>无</td><td>当前 Unix 毫秒时间戳</td></tr>
+                <tr><td><code>getv(key)</code></td><td>键名</td><td>读取跨触发保存的状态变量，默认 0</td></tr>
+                <tr><td><code>setv(key, value)</code></td><td>键名、值</td><td>写入状态变量并返回该值；状态保存在内存，关窗重置，最多 256 个键</td></tr>
+            </table>
+
+            <div class="note">
+                <strong>限制</strong>
+                无循环语句；单次执行最多 300 行、发送最多 32 次、表达式最长 8000 字符、括号嵌套最多 64 层、输出去重文本最长 100000 字符；整个窗口每秒最多发送 50 帧。未连接时 <code>send</code> / <code>sendhex</code> 报错并中止。
+            </div>
+
+            <h3>10.4 示例</h3>
+            <h4>示例一：计算 CRC 并发送（与截图一致）</h4>
+            <pre><code># reply to a Modbus read with CRC16 and count triggers
+let body = "01 03 00 00 00 0A"
+let c = crc16(body)
+log "crc16=" + c
+sendhex body + " " + c
+let n = setv("cnt", getv("cnt") + 1)
+log "trigger=" + str(n) + " rx=" + trim(rx)</code></pre>
+            <p>逐行说明：第 2～3 行把请求体放进 <code>body</code> 并计算 CRC16，<code>c</code> 得到 <code>C5 CD</code>；第 4 行写日志；第 5 行拼出 <code>01 03 00 00 00 0A C5 CD</code> 并发送；第 6～7 行用状态变量计数并记录第几次触发与收到的内容。输出面板对应显示 <code>crc16=C5 CD</code>、<code>trigger=1 rx=PING</code> 等。</p>
+
+            <h4>示例二：按内容分支回复</h4>
+            <pre><code>if rx == "PING" : send "PONG"
+if sub(rx, 0, 5) == "AT+CG" : sendhex "0D 0A 4F 4B 0D 0A"
+log "len=" + str(rxlen) + " hex=" + subhex(rxhex, 0, 4)</code></pre>
+            <p>第一条判断整段文本是否为 <code>PING</code> 并回 <code>PONG</code>；第二条按前缀匹配并回 <code>\r\nOK\r\n</code>；第三条输出字节数与前 4 个字节。</p>
+
+            <h4>示例三：随机数据与定时配合</h4>
+            <pre><code>let v = rand(2000, 3000)
+let h = str(v)
+sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
+            <p>每次触发取一个随机数，转成文本再 <code>hex()</code> 成 HEX 后拼进自定义帧。注意 <code>crc16</code> / <code>xor</code> / <code>sum</code> 只接受 HEX 字符串，可直接对拼接好的十六进制串求校验。</p>
+
+            <h2 id="zh-s11">11. 数据回放</h2>
+            <p>自定义协议窗口右上角的 <strong>Data Replay</strong>（数据回放）把接收区保存到 <code>Data</code> 目录的日志按原始时间间隔重放，用于离线复现现场问题，也可以把回放的帧经当前连接真实发出去模拟设备。</p>
+            <figure>
+                <img src="assets/manual/data-replay.png" alt="Data replay window with parsed frames" loading="lazy" />
+                <figcaption>图 13：数据回放窗口。日志解析出 25 帧（RX 20 / TX 5）、260 字节、时长 5.76 秒；展开“Frame preview”可预览前 200 帧的相对偏移与长度。</figcaption>
+            </figure>
+
+            <h3>11.1 日志从哪来、怎么解析</h3>
+            <ul>
+                <li>日志来自接收区“Save data”写入的 <code>yyyy-MM-dd_HH-mm-ss.txt</code>，每行以毫秒时间戳开头；支持中文 / 繁体 / 英文界面写入的前缀（<code>Sent=&gt;</code>、<code>[RX nB]</code>、<code>[TX nB]</code>、<code>=&gt;</code> 等）。</li>
+                <li>HEX 显示的记录可精确还原为字节；文本记录按当前收发编码重新编码；跨行的文本记录会合并为一条；发送文件摘要（<code>Sent file=&gt;</code>）与无时间戳的杂项行自动跳过。</li>
+                <li>相对时间以第一条有效记录为 0，按时间戳差值重放；时间倒退的记录沿用上一个偏移，保证顺序。</li>
+            </ul>
+
+            <h3>11.2 参数</h3>
+            <table>
+                <tr><th>选项</th><th>取值</th><th>说明</th></tr>
+                <tr><td>Direction</td><td>RX only / TX only / All</td><td>只回放接收、只回放发送或全部</td></tr>
+                <tr><td>Decode as</td><td>Auto / Text / HEX</td><td>Auto 仅在内容完全符合 HEX 格式时按 HEX 处理，否则按文本</td></tr>
+                <tr><td>Speed</td><td>0.5x / 1x / 2x / 5x / 10x</td><td>按倍速缩放时间间隔</td></tr>
+                <tr><td>Target</td><td>Protocol window / Current connection</td><td>送入自定义协议窗口离线解析（需窗口已打开且总开关已启用），或经当前连接真实发送（需主窗口已有连接）</td></tr>
+            </table>
+
+            <h3>11.3 进度、预览与边界</h3>
+            <ul>
+                <li>解析后显示汇总：帧数（RX / TX）、总字节、时长、跳过行数与失败行数；展开 <strong>Frame preview (first 200)</strong> 可查看前 200 帧的偏移、方向与长度。</li>
+                <li>回放中可 <strong>Pause</strong>（暂停）/ <strong>Resume</strong>（继续）/ <strong>Stop</strong>（停止），进度条与状态实时刷新；完成后提示已回放帧数。</li>
+                <li>开始前会重新解析当前文件，文件不存在、被占用或路径为空会立即停止，不会回放上一次的旧帧；回放期间禁止换文件或重新解析。</li>
+                <li>单次最多加载 200000 帧，超出会在汇总中提示只保留前 200000 帧；关闭窗口立即停止发送。</li>
+                <li>文件路径、方向、解析方式、倍速与目标随 <code>AppConfig.cif</code> 保存，下次打开自动恢复并重新解析。</li>
+            </ul>
+
+            <h2 id="zh-s12">12. 外观、配置与命令行</h2>
+            <figure class="narrow">
+                <img src="assets/manual/settings-about.png" alt="About window with language, display and encoding settings" loading="lazy" />
+                <figcaption>图 14：“关于”窗口。可切换界面语言、设置接收区显示上限 / 分帧超时 / 收发编码，并导出或导入配置文件。</figcaption>
+            </figure>
+
+            <h3>12.1 界面语言与配色</h3>
+            <ul>
+                <li><strong>Interface language</strong>：简体中文、繁體中文、English，切换后所有已打开窗口立即刷新并保存；首次启动未设置语言时按系统区域推断（中文区域用简体，港澳台用繁体，其他用英文）。</li>
+                <li><strong>配色方案</strong>：底部状态栏右侧下拉框提供 6 套配色——Light（浅色）、Dark（深色）、Ocean（海蓝）、Forest（森林）、Violet（紫夜）、Colorful（多彩），选择后立即生效并自动保存。</li>
+            </ul>
+
+            <h3>12.2 显示与编码</h3>
+            <ul>
+                <li><strong>Display limit</strong>：接收区保留的最大字符数（100K / 200K / 500K / 1M / No limit，默认 200K），不影响计数、保存与协议解析。</li>
+                <li><strong>Frame timeout</strong>：空闲分帧超时（Off / 20 / 50 / 100 / 200 ms），每帧单独一行并带方向、时间与长度。</li>
+                <li><strong>I/O encoding</strong>：UTF-8 / GBK / ASCII，串口、TCP、UDP 的文本收发与校验窗口的文本输入共用；GBK 适合多数国产设备的中文报文，ASCII 仅支持 7 位字符。文本显示采用流式解码，多字节字符被拆包也不会出现乱码。</li>
+            </ul>
+
+            <h3>12.3 配置保存、导入与导出</h3>
+            <ul>
+                <li>所有参数与输入内容在停顿约 500 ms 后自动写入 <code>Config/AppConfig.cif</code>，下次启动自动恢复：串口 / TCP / UDP 参数、显示与发送选项、单条与多行发送内容、定时间隔、轮询项、自动应答 / 重发 / 重连、回放选项、脚本规则、发送文件选项、配色与当前页签等。</li>
+                <li>自定义协议保存在同目录的 <code>CustomProtocols.cif</code>。</li>
+                <li>程序目录不可写（如安装在 <code>Program Files</code> 或 <code>/opt</code>）时自动回退到用户目录：Windows 为 <code>%APPDATA%\XinTiao\</code>，Linux 为 <code>~/.config/XinTiao/</code>；两个目录都存在配置文件时取最后写入时间较新的一个。</li>
+                <li>文件内容损坏时会先备份为 <code>*.bad_日期时间.cif</code> 再重建，避免启动失败。</li>
+                <li><strong>Export config / Import config</strong>：导出当前 <code>AppConfig.cif</code>；导入时校验格式并确认覆盖，重启后完全生效。</li>
+            </ul>
+
+            <h3>12.4 命令行参数</h3>
+            <table>
+                <tr><th>参数</th><th>说明</th></tr>
+                <tr><td><code>--port &lt;COMx&gt;</code></td><td>指定串口，可配合 <code>--baud</code>、<code>--parity</code>、<code>--databits</code>、<code>--stopbits</code> 覆盖默认参数</td></tr>
+                <tr><td><code>--tcp &lt;host:port&gt;</code></td><td>指定 TCP 客户端对端</td></tr>
+                <tr><td><code>--udp &lt;localPort&gt;[:&lt;remoteIp&gt;:&lt;remotePort&gt;]</code></td><td>指定 UDP 本地端口，可选指定对端</td></tr>
+                <tr><td><code>--connect</code></td><td>按上述参数立即连接；不带该参数时只填入界面不连接</td></tr>
+                <tr><td><code>--hex2bin &lt;HEX&gt; &lt;out.bin&gt;</code></td><td>无界面把 HEX 转成二进制文件后退出</td></tr>
+                <tr><td><code>--bin2hex &lt;in.bin&gt; &lt;out.txt&gt;</code></td><td>无界面把二进制文件转成 HEX 文本后退出</td></tr>
+                <tr><td><code>--help</code></td><td>显示命令行用法</td></tr>
+            </table>
+            <p>示例：</p>
+            <pre><code>XinTiao.exe --port COM3 --baud 115200 --connect
+XinTiao.exe --tcp 192.168.1.20:502 --connect
+XinTiao.exe --udp 18080:127.0.0.1:18081 --connect
+XinTiao.exe --hex2bin "01 03 00 00 00 0A" request.bin
+XinTiao.exe --bin2hex request.bin request.txt</code></pre>
+            <p>无界面转换成功返回退出码 0；参数不全、HEX 非法或读写失败返回 2，并把原因写到临时目录的 <code>XinTiao-cli-error.txt</code>，不会启动界面。</p>
+
+            <h2 id="zh-s13">13. 常见问题</h2>
+
+            <h3>串口打不开，提示被占用或已拔出？</h3>
+            <p>先关闭其它占用该串口的软件（调试助手、烧录工具、驱动面板等），或重新插拔设备。未连接时列表每 2 秒刷新，插入新设备会在接收区提示“Serial port added”。</p>
+
+            <h3>第一次打开 UDP 或 TCP 服务端时 Windows 弹出防火墙提示？</h3>
+            <p>这是系统对“监听端口”的例行询问。允许后局域网内其它设备才能访问本机端口；只在本机回环测试时选择取消不影响使用。</p>
+
+            <h3>Modbus 轮询一直显示 Timeout？</h3>
+            <ul>
+                <li>确认站号、功能码、起始地址与数量是否正确；读线圈 / 离散输入与读寄存器用的不是同一类地址空间。</li>
+                <li>确认链路对应哪一种帧格式：串口与 UDP 用 RTU（带 CRC16），TCP 用 MBAP（无 CRC）。可先用第 6 节的工具把实际报文解析一遍。</li>
+                <li>检查串口参数（波特率、校验位）与超时时间；总线较长或从站较慢时把 Timeout 调到 1000 ms 以上。</li>
+                <li>若状态为 Device exception，按第 6.4 节的异常码判断是从站不支持还是地址越界。</li>
+            </ul>
+
+            <h3>自定义协议窗口没有任何输出？</h3>
+            <ul>
+                <li>检查左上角总开关是否为 <strong>Master: On</strong>，协议行是否勾选 <strong>Enable</strong>。</li>
+                <li>确认帧头与设备实际发送的字节一致（注意有些设备会先发 0x00 或长度前缀）。</li>
+                <li>临时打开 <strong>Show raw</strong> 查看原始字节；若连 Raw 行都没有，说明数据没有到达主窗口或总开关未打开。</li>
+                <li>出现 parse error 时对照第 8.4 节的提示表定位。</li>
+            </ul>
+
+            <h3>脚本报 “Line n: …” 怎么办？</h3>
+            <p>行号从 1 开始，表示脚本的第 n 行。常见原因：使用了不支持的语句（例如直接写 <code>setv(...)</code> 而不赋值给变量）、函数参数个数不对、字符串未闭合、HEX 字符串里有非法字符。把该行改成完整语句后重新触发即可。</p>
+
+            <h3>为什么接收区的内容越来越少？</h3>
+            <p>接收区达到“Display limit”后会按整行丢弃最旧的内容，这是显示层的保护，不影响字节计数、<code>Data</code> 日志与协议解析。需要保留更长内容时在“关于”中调大上限或选 No limit，并把 Save data 打开。</p>
+
+            <h3>数据都保存在哪里？</h3>
+            <p>配置文件在程序目录 <code>Config\AppConfig.cif</code> 与 <code>CustomProtocols.cif</code>（不可写时回退到用户目录）；接收日志与原始流在程序目录 <code>Data</code> 文件夹（不可写时回退到用户目录），包括 <code>yyyy-MM-dd_HH-mm-ss.txt</code>、<code>Raw_*.bin</code> 以及协议窗口的 <code>Data_*_原始.txt</code> / <code>Data_*_解析.txt</code>。</p>
+
+            <h3>数据回放点了 Start replay 没反应？</h3>
+            <p>先确认汇总中的帧数不为 0；再检查 Target：选 Protocol window 需要协议窗口已打开且总开关为 On，选 Current connection 需要主窗口已经连接。目标不可用时会提示并停止。</p>
+
+            <h2 id="zh-s14">14. 附录：示例数据与 CRC 速查</h2>
+
+            <h3>14.1 文中示例的来源</h3>
+            <ul>
+                <li><strong>AT+CSQ / AT+GMR</strong>：SIMCom SIM800 系列 AT 指令手册示例，应答 <code>+CSQ: 22,99</code> 与 <code>Revision:1418B05SIM800L24</code>，返回 <code>OK</code>。</li>
+                <li><strong>$GPGGA / $GPRMC</strong>：NMEA 0183 公开文档中的定位语句示例，<code>*47</code> 与 <code>*6A</code> 为异或校验（不含 <code>$</code>）。</li>
+                <li><strong>11 03 00 6B 00 03 / 11 03 06 AE 41 56 52 43 40 49 AD</strong>：Modbus 应用协议规范中的读保持寄存器请求与响应示例（从站 0x11，起始地址 107，数量 3）。</li>
+                <li>其余自定义协议、文本协议、脚本与回放示例均为按公开规则构造的演示数据，不对应任何真实设备。</li>
+            </ul>
+
+            <h3>14.2 CRC-16/MODBUS 速查</h3>
+            <p>下表为常见请求帧的校验结果（低字节在前，可直接追加到报文末尾）：</p>
+            <table>
+                <tr><th>报文内容</th><th>CRC16（追加顺序）</th><th>完整帧</th></tr>
+                <tr><td><code>01 03 00 00 00 01</code></td><td><code>84 0A</code></td><td><code>01 03 00 00 00 01 84 0A</code></td></tr>
+                <tr><td><code>01 03 00 00 00 02</code></td><td><code>C4 0B</code></td><td><code>01 03 00 00 00 02 C4 0B</code></td></tr>
+                <tr><td><code>01 03 00 00 00 0A</code></td><td><code>C5 CD</code></td><td><code>01 03 00 00 00 0A C5 CD</code></td></tr>
+                <tr><td><code>01 06 00 01 00 64</code></td><td><code>D9 E1</code></td><td><code>01 06 00 01 00 64 D9 E1</code></td></tr>
+                <tr><td><code>02 01 00 00 00 08</code></td><td><code>3D FF</code></td><td><code>02 01 00 00 00 08 3D FF</code></td></tr>
+                <tr><td><code>11 03 00 6B 00 03</code></td><td><code>76 87</code></td><td><code>11 03 00 6B 00 03 76 87</code></td></tr>
+            </table>
+
+            <h3>14.3 快捷键与状态提示</h3>
+            <table>
+                <tr><th>操作</th><th>方式</th></tr>
+                <tr><td>查找 / 过滤接收内容</td><td><kbd>Ctrl</kbd> + <kbd>F</kbd> 打开，<kbd>Enter</kbd> 查找下一个，<kbd>Esc</kbd> 关闭并取消过滤</td></tr>
+                <tr><td>复制 / 全选接收区</td><td><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>Ctrl</kbd> + <kbd>A</kbd>，或右键菜单</td></tr>
+                <tr><td>连接状态</td><td>顶部右侧徽标：Disconnected、TCP connected …、TCP listening …、Disconnecting…</td></tr>
+                <tr><td>接收提示</td><td>Paused · N K chars buffered、Display limit reached; oldest content discarded</td></tr>
+                <tr><td>串口热插拔</td><td>Serial port added / removed</td></tr>
+            </table>
+
+        </article>
+    </div>
+</div>
+
+<!-- ==================== 繁體中文 ==================== -->
+<div class="lang-block" data-lang="zh-Hant">
+
+    <div class="manual-hero">
+        <h1>XinTiao 使用說明</h1>
+        <p class="meta">適用版本 V2.6.1 · 涵蓋 Windows 與 Linux 桌面版 · 截圖皆取自英文介面，按鈕名稱首次出現時附上中文對照</p>
+    </div>
+
+    <div class="manual-grid">
+
+        <nav class="manual-toc">
+            <strong>目錄</strong>
+            <a href="#tw-s1">1. 快速開始</a>
+            <a href="#tw-s2">2. 連線與通道</a>
+            <a href="#tw-s3">3. 接收區</a>
+            <a href="#tw-s4">4. 傳送區與檔案傳輸</a>
+            <a href="#tw-s5">5. 資料檢查碼</a>
+            <a href="#tw-s6">6. Modbus 報文工具</a>
+            <a href="#tw-s7">7. Modbus 主站輪詢</a>
+            <a href="#tw-s8">8. 自訂協議</a>
+            <a href="#tw-s9">9. 自動應答與觸發規則</a>
+            <a href="#tw-s10">10. 表達式腳本</a>
+            <a href="#tw-s11">11. 資料回放</a>
+            <a href="#tw-s12">12. 外觀、設定與命令列</a>
+            <a href="#tw-s13">13. 常見問題</a>
+            <a href="#tw-s14">14. 附錄：範例資料與 CRC 速查</a>
+        </nav>
+
+        <article class="manual-body">
+
+            <p>本頁是 XinTiao（資訊除錯助手）的完整使用說明，依「連線 → 收送 → 檢查碼 → 協議 → 自動化 → 回放」的順序介紹每個功能，並附上可直接照抄的範例報文。文中範例資料全部取自公開資料：SIMCom SIM800 AT 指令手冊的 <code>AT+CSQ</code> / <code>AT+GMR</code> 應答、NMEA 0183 文件中的 <code>$GPGGA</code> / <code>$GPRMC</code> 例句，以及 Modbus 應用協議規範裡的從站 0x11 讀保持暫存器範例，不包含任何真實專案資料。</p>
+
+            <div class="note">
+                <strong>介面語言</strong>
+                軟體介面支援簡體中文、繁體中文與英文，在「關於（About）」視窗切換後立即生效。本頁截圖使用英文介面，因此文中按鈕名稱以英文為準，括號內為中文含義。
+            </div>
+
+            <h2 id="tw-s1">1. 快速開始</h2>
+
+            <h3>1.1 取得與安裝</h3>
+            <ul>
+                <li><strong>Windows（建議）</strong>：在 Microsoft Store 搜尋 XinTiao 直接安裝，或從首頁下載可攜 ZIP（x64，AOT，無需 .NET 執行階段）。</li>
+                <li><strong>Linux（銀河麒麟 / 統信等）</strong>：解壓發布包後執行 <code>bash install.sh</code>，腳本會建立桌面圖示並把目前使用者加入 <code>dialout</code> / <code>uucp</code> 群組，登出重新登入後序列埠權限生效。</li>
+            </ul>
+
+            <h3>1.2 主介面一覽</h3>
+            <p>主視窗分為四塊：左側是連線分頁（序列埠 / TCP / UDP），右上是接收區，右下是傳送區，底部狀態列集中放置功能入口與計數器。</p>
+            <figure>
+                <img src="assets/manual/main-window.png" alt="Main window with an AT command session" loading="lazy" />
+                <figcaption>圖 1：主視窗。左側為 TCP 用戶端參數，右上接收區依幀顯示收送紀錄，右下為傳送區，底部是檢查碼、Modbus、自訂協議、自動應答、配色與關於入口。</figcaption>
+            </figure>
+
+            <h3>1.3 第一次收送：AT 指令往返</h3>
+            <p>以下用 4G / 2G 模組最常見的查詢指令示範完整流程（範例來自 SIMCom SIM800 系列 AT 指令手冊）：</p>
+            <ol>
+                <li>左側選擇通道。序列埠裝置選 <strong>Serial</strong>（序列埠），依模組要求設定鮑率（常見 115200）、同位元檢查、資料位元與停止位元，點選 <strong>Open Port</strong>（開啟序列埠）；網路偵錯選 <strong>TCP</strong>，工作模式保持 <strong>Client (connect out)</strong>（用戶端），填寫對端 IP / 埠後點選 <strong>Connect</strong>（連線）。</li>
+                <li>右上角狀態標籤變為綠色並顯示 <code>TCP connected 127.0.0.1:18090</code> 之類的文字，表示連線成功。</li>
+                <li>在傳送區保持 <strong>Text send</strong>（文字傳送），開啟 <strong>Append CRLF</strong>（附加換行），輸入 <code>AT+CSQ</code>，點選 <strong>Send</strong>（傳送）。</li>
+                <li>接收區出現兩行紀錄：<code>[TX 8B] AT+CSQ</code> 與 <code>[RX 19B] +CSQ: 22,99 OK</code>。其中 19 位元組 = 11 個可見字元 <code>+CSQ: 22,99</code> + 2 個 CRLF + 2 個 CRLF + <code>OK</code> 2 位元組 + 2 位元組 CRLF。</li>
+            </ol>
+            <div class="note">
+                <strong>接收區前綴怎麼讀</strong>
+                <code>[RX nB]</code> 表示收到 n 位元組並已依閒置時間成幀；<code>[TX nB]</code> 是傳送回顯（需開啟「Show sent / 顯示傳送」）。若未開啟分幀，接收行以 <code>=&gt; </code> 開頭、傳送回顯以 <code>Sent=&gt; </code> 開頭。
+            </div>
+
+            <h2 id="tw-s2">2. 連線與通道</h2>
+
+            <table>
+                <tr><th>通道</th><th>關鍵參數</th><th>說明</th></tr>
+                <tr>
+                    <td>Serial（序列埠）</td>
+                    <td>Port / Baud Rate / Parity / Data Bits / Stop Bits</td>
+                    <td>自動列舉本機序列埠；未連線時每 2 秒重新整理清單，插拔會在接收區提示。開啟失敗會提示埠可能被佔用或裝置已拔出。</td>
+                </tr>
+                <tr>
+                    <td>TCP 用戶端</td>
+                    <td>Local IP / Local Port、Remote IP / Remote Port</td>
+                    <td>本地埠填 0 表示由系統分配；本地 IP 填 0.0.0.0 表示任意網路卡。點選 <strong>Connect</strong> 主動連線對端。</td>
+                </tr>
+                <tr>
+                    <td>TCP 伺服器</td>
+                    <td>Mode 選擇 <strong>Server (listen)</strong>、Local Port</td>
+                    <td>點選 <strong>Start Listening</strong> 開始監聽，允許多個用戶端接入；接收區彙總所有用戶端的資料，傳送時廣播給全部用戶端。協議傳檔時可只發給指定目標用戶端。</td>
+                </tr>
+                <tr>
+                    <td>UDP</td>
+                    <td>Local IP / Local Port、Remote IP / Remote Port</td>
+                    <td>綁定本地埠收送；開啟後仍可修改對端 IP / 埠，修改立即生效。</td>
+                </tr>
+            </table>
+
+            <ul>
+                <li><strong>同一時刻只有一個通道處於開啟狀態</strong>：開啟後其餘分頁自動鎖定，避免多通道混收；關閉後恢復。</li>
+                <li>頂部狀態標籤依次顯示：未連線、已開啟、監聽中、正在中斷，並附帶序列埠名、對端位址或用戶端數量。</li>
+                <li>需要斷線自癒時，在「自動應答（Auto Reply）」視窗開啟 <strong>Auto reconnect</strong>（自動重新連線），參見第 9 節。</li>
+                <li>關閉主視窗會關閉並釋放目前通道。</li>
+            </ul>
+
+            <h2 id="tw-s3">3. 接收區</h2>
+
+            <table>
+                <tr><th>開關</th><th>作用</th></tr>
+                <tr><td>Paused / Live（已暫停 / 即時顯示）</td><td>暫停只停止刷新接收框，接收執行緒、位元組計數與「儲存資料」照常運作；標題旁顯示積壓的字元數，恢復後一次補齊。</td></tr>
+                <tr><td>Show sent / Hide sent（顯示 / 不顯示傳送）</td><td>開啟後自己傳送的資料也回顯在接收框，前綴 <code>[TX nB]</code> 或 <code>Sent=&gt; </code>。</td></tr>
+                <tr><td>Save data / Don't save（儲存 / 不儲存資料）</td><td>把接收框內容寫入程式目錄 <code>Data</code> 資料夾，檔名 <code>yyyy-MM-dd_HH-mm-ss.txt</code>；同時把原始位元組流寫入 <code>Raw_日期時間.bin</code>（不含方向與時間，包含輪詢應答與檔案協議 ACK）。</td></tr>
+                <tr><td>Show time / Hide time（顯示 / 隱藏時間）</td><td>每行前顯示毫秒級時間戳。</td></tr>
+                <tr><td>Text view / HEX view（文字 / HEX 顯示）</td><td>文字依「關於」視窗設定的收送編碼解碼；HEX 顯示原始位元組。</td></tr>
+            </table>
+
+            <h3>3.1 顯示上限與閒置分幀</h3>
+            <ul>
+                <li><strong>Display limit（顯示上限）</strong>：在「關於（About）」視窗的「Display &amp; Encoding」裡設定，可選 100K / 200K / 500K / 1M 字元或不限，預設 200K。超出後自動依整行丟棄最舊內容，標題旁提示「已達顯示上限」，只影響顯示，不影響計數、儲存與協議解析。</li>
+                <li><strong>Frame timeout（分幀逾時）</strong>：可選 20 / 50 / 100 / 200 ms。設定後，收到的位元組在閒置達到該時間後合成一幀顯示，每幀一行並帶方向、時間與長度；連續資料不停時累計超過 64 KB 立即成幀。</li>
+            </ul>
+
+            <h3>3.2 搜尋與過濾</h3>
+            <ul>
+                <li><kbd>Ctrl</kbd> + <kbd>F</kbd> 或接收區右鍵選單 <strong>Find</strong>（搜尋）開啟搜尋列；輸入關鍵字後按 Enter 或點 <strong>Find next</strong>（找下一個）循環定位，右側顯示符合總數。</li>
+                <li>開啟 <strong>Filter</strong>（過濾）後接收框只顯示包含關鍵字的行，並隨輸入即時更新；<kbd>Esc</kbd> 或 <strong>Close</strong> 退出搜尋並自動取消過濾。</li>
+                <li>右鍵選單提供 <strong>Copy</strong>（複製，<kbd>Ctrl</kbd> + <kbd>C</kbd>）與 <strong>Select all</strong>（全選，<kbd>Ctrl</kbd> + <kbd>A</kbd>）。</li>
+            </ul>
+            <p>底部狀態列即時統計 <strong>Sent</strong> / <strong>Received</strong> 位元組數，<strong>Clear Received</strong>（清空接收）與 <strong>Clear Sent</strong>（清空傳送）只清空對應區域與計數，不影響已儲存的日誌檔案。</p>
+
+            <h2 id="tw-s4">4. 傳送區與檔案傳輸</h2>
+
+            <h3>4.1 單筆資料</h3>
+            <ul>
+                <li><strong>Append CRLF / No CRLF</strong>（附加 / 不附加換行）：勾選後傳送內容末尾自動附加 <code>0D 0A</code>，對單筆與多行傳送都生效。</li>
+                <li><strong>Text send / HEX send</strong>（文字 / HEX 傳送）：只作用於單筆資料頁。HEX 輸入允許空格、逗號、分號、短橫線分隔以及 <code>0x</code> 前綴；長度為奇數或含非法字元時會指出具體位元組位置。</li>
+                <li><strong>Timed Send</strong>（定時傳送）：依 <strong>Interval</strong>（間隔，10～3 600 000 ms）循環傳送，再次點選變為停止；未連線或內容為空時會給出提示。</li>
+            </ul>
+
+            <h3>4.2 多行資料</h3>
+            <p>點選傳送區標題旁的 <strong>Multiple</strong>（多行資料）分頁，每行都是獨立的一筆待傳資料，可單獨設定內容、HEX 與定時間隔，多個定時任務可同時執行。</p>
+            <figure>
+                <img src="assets/manual/multi-send.png" alt="Multiple send rows with HEX and intervals" loading="lazy" />
+                <figcaption>圖 2：多行資料頁。三行分別是文字 <code>AT</code>、文字 <code>AT+GMR</code> 與 HEX <code>01 03 00 00 00 0A C5 CD</code>，間隔 1000 / 2000 / 500 ms。</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Add Row</strong>（新增一行）/ <strong>Remove Last</strong>（刪除末行）/ 行內 <strong>Delete</strong>（刪除），至少保留一行。</li>
+                <li>行內容與設定隨設定檔自動儲存，下次啟動自動恢復。</li>
+            </ul>
+
+            <h3>4.3 傳送檔案（裸流與協議傳輸）</h3>
+            <p>點選 <strong>Send File</strong>（傳送檔案）選擇檔案後，會彈出「傳送選項」視窗：</p>
+            <figure class="narrow">
+                <img src="assets/manual/send-file.png" alt="Send File options with protocol transfer" loading="lazy" />
+                <figcaption>圖 3：傳送選項視窗。傳輸方式為協議傳輸，分塊 512 位元組、間隔 50 ms、ACK 逾時 800 ms、最多重傳 3 次，並顯示所選檔案與大小。</figcaption>
+            </figure>
+
+            <table>
+                <tr><th>項目</th><th>裸流（Raw）</th><th>協議傳輸（Protocol）</th></tr>
+                <tr><td>適用</td><td>對端只接收位元組流、無需確認</td><td>需要可靠傳輸、對端能回 ACK</td></tr>
+                <tr><td>Payload</td><td>原始二進位 / HEX 文字</td><td>固定原始二進位</td></tr>
+                <tr><td>分塊大小</td><td>1～65536 位元組</td><td>1～65535 位元組（每幀載荷）</td></tr>
+                <tr><td>分塊間隔</td><td>0～60000 ms</td><td>0～60000 ms</td></tr>
+                <tr><td>重傳</td><td>無</td><td>ACK 逾時 50～60000 ms，最多重傳 0～20 次</td></tr>
+                <tr><td>附加選項</td><td>HEX 文字可在每塊末尾附加 CR LF</td><td>TCP 伺服器可選擇目標用戶端（單播）</td></tr>
+            </table>
+
+            <h4>協議傳輸幀格式</h4>
+            <table>
+                <tr><th>欄位</th><th>長度</th><th>說明</th></tr>
+                <tr><td>幀頭</td><td>2</td><td>固定 <code>AA 55</code></td></tr>
+                <tr><td>類型</td><td>1</td><td><code>01</code> 資料幀、<code>02</code> ACK、<code>03</code> NAK（要求重傳）</td></tr>
+                <tr><td>幀序號</td><td>2</td><td>小端，從 0 開始逐幀加 1，回繞後繼續</td></tr>
+                <tr><td>載荷長度</td><td>2</td><td>小端，0～65535</td></tr>
+                <tr><td>載荷</td><td>n</td><td>檔案內容（原始位元組）</td></tr>
+                <tr><td>CRC16</td><td>2</td><td>小端，CRC-16/MODBUS（多項式 0xA001、初值 0xFFFF、結果不異或），涵蓋「類型～載荷」</td></tr>
+            </table>
+            <p>範例：載荷為 <code>4F 4B</code>（「OK」）的第 0 幀為 <code>AA 55 01 00 00 02 00 4F 4B 7E 7F</code>；對端回同序號 ACK 為 <code>AA 55 02 00 00 00 00 5D C0</code>。傳送端只有收到同序號 ACK 才發下一幀，逾時未收到或收到同序號 NAK 時重發，超過「Max retries」即中止並提示。</p>
+            <ul>
+                <li>協議傳輸期間收到的應答幀不會顯示在接收區，傳輸結束後恢復正常顯示。</li>
+                <li>TCP 伺服器使用協議傳輸時先選擇 <strong>Target client</strong>（目標用戶端），協議幀只發給它、也只認它的 ACK；目標中斷時立即停止。</li>
+                <li>連線中斷、伺服器沒有用戶端、超過最大重傳次數都會立即報錯停止；傳送中可按 <strong>Stop</strong>（停止）。</li>
+                <li>全部傳送完成後，若開啟「顯示傳送」，接收區會回顯一筆 <code>Sent file=&gt;</code> 紀錄。</li>
+            </ul>
+
+            <h2 id="tw-s5">5. 資料檢查碼</h2>
+            <p>底部狀態列的 <strong>Checksum</strong>（檢查碼計算）開啟檢查碼視窗。左側選擇類型，右側輸入資料，結果即時以 HEX / DEC / OCT / BIN 四種進位顯示。</p>
+            <figure>
+                <img src="assets/manual/checksum.png" alt="Checksum window with CRC-16/MODBUS result" loading="lazy" />
+                <figcaption>圖 4：檢查碼視窗。輸入 <code>01 03 00 00 00 0A</code>，演算法選 CRC-16/MODBUS，結果為 0xCDC5（HEX 顯示 <code>CD C5</code>，DEC 52677）。</figcaption>
+            </figure>
+
+            <h3>5.1 演算法與參數</h3>
+            <table>
+                <tr><th>類型</th><th>可選演算法</th><th>參數 / 說明</th></tr>
+                <tr><td>CheckSum (Sum)</td><td>8 位累加和、8 位累加和取反、8 位累加和補數、16 位累加和、16 位累加和取反</td><td>所有位元組按無號累加，依位寬截斷</td></tr>
+                <tr><td>BCC (XOR)</td><td>8 位 XOR、8 位 XOR 取反</td><td>所有位元組逐位元組 XOR</td></tr>
+                <tr><td>CRC</td><td>CRC-8、CRC-8/MAXIM、CRC-16/MODBUS、CRC-16/IBM(ARC)、CRC-16/CCITT-FALSE、CRC-16/XMODEM、CRC-16/X25、CRC-16/DNP、CRC-32(ISO-HDLC)</td><td>下拉選單下方會顯示目前演算法的寬度、多項式、初值與結果異或值</td></tr>
+                <tr><td>LRC</td><td>LRC-8（Modbus ASCII）、LRC-16</td><td>取累加和的補數，依位寬截斷</td></tr>
+            </table>
+
+            <h3>5.2 一組可核對的結果</h3>
+            <p>以輸入 <code>01 03 00 00 00 0A</code>（6 位元組）為例，各演算法結果如下，可與其它工具交叉驗證：</p>
+            <table>
+                <tr><th>演算法</th><th>結果（HEX）</th><th>說明</th></tr>
+                <tr><td>8 位累加和</td><td><code>0E</code></td><td>0x01 + 0x03 + 0x0A = 0x0E</td></tr>
+                <tr><td>8 位累加和取反</td><td><code>F1</code></td><td>按位取反後保留低 8 位</td></tr>
+                <tr><td>8 位累加和補數</td><td><code>F2</code></td><td>0x100 − 0x0E</td></tr>
+                <tr><td>16 位累加和</td><td><code>00 0E</code></td><td>結果預設高位元組在前</td></tr>
+                <tr><td>16 位累加和取反</td><td><code>FF F1</code></td><td></td></tr>
+                <tr><td>BCC 8 位 XOR</td><td><code>08</code></td><td>0x01 ^ 0x03 ^ 0x0A</td></tr>
+                <tr><td>BCC 取反</td><td><code>F7</code></td><td></td></tr>
+                <tr><td>LRC-8</td><td><code>F2</code></td><td>與 8 位累加和補數相同</td></tr>
+                <tr><td>LRC-16</td><td><code>FF F2</code></td><td></td></tr>
+                <tr><td>CRC-16/MODBUS</td><td><code>CD C5</code></td><td>數值 0xCDC5；附加到報文末尾時依低位元組在前寫成 <code>C5 CD</code></td></tr>
+            </table>
+
+            <h3>5.3 輸入、位元組序與轉換</h3>
+            <ul>
+                <li><strong>HEX input / Text input</strong>：HEX 允許空格、逗號、分號分隔與 <code>0x</code> 前綴；文字依「關於」視窗裡的收送編碼（UTF-8 / GBK / ASCII）參與計算。</li>
+                <li><strong>Low byte first（小端）</strong>：只影響 HEX 結果的排列，方便直接貼到指令末尾；DEC / OCT / BIN 仍顯示原值。單位元組演算法沒有位元組序概念，選項會自動停用。</li>
+                <li><strong>Import</strong>（匯入）：把主視窗「單筆資料」傳送框的內容與文字 / HEX 狀態匯入本視窗；<strong>Send to Main</strong>（傳送到主視窗）把輸入與模式填回傳送框。</li>
+                <li><strong>HEX→BIN</strong>：把目前 HEX 輸入儲存為二進位檔；<strong>BIN→HEX</strong>：選擇二進位檔（上限 256 KB）並把 HEX 填進輸入框。</li>
+                <li>每個結果右側都有 <strong>Copy</strong>（複製），另有 <strong>Copy All</strong>（複製全部）。</li>
+            </ul>
+
+            <h2 id="tw-s6">6. Modbus 報文工具</h2>
+            <p>底部狀態列的 <strong>Modbus</strong> 開啟報文工具，左側產生請求幀，右側解析回應幀，左下角可進入「Modbus 主站輪詢」。</p>
+            <figure>
+                <img src="assets/manual/modbus-tool.png" alt="Modbus frame builder and parser" loading="lazy" />
+                <figcaption>圖 5：Modbus 工具。左側依從站 17、功能碼 03、起始位址 107、數量 3 產生 RTU 請求幀；右側解析規範範例回應幀。</figcaption>
+            </figure>
+
+            <h3>6.1 報文結構</h3>
+            <table>
+                <tr><th>模式</th><th>幀結構</th><th>檢查碼</th></tr>
+                <tr><td>Modbus RTU（CRC16）</td><td>從站位址(1) + PDU(n) + CRC16(2)</td><td>CRC-16/MODBUS，低位元組在前</td></tr>
+                <tr><td>Modbus TCP（MBAP）</td><td>交易號(2) + 協議識別 0(2) + 長度(2) + 單元識別(1) + PDU(n)</td><td>無 CRC，解析時驗證 MBAP 長度與協議識別</td></tr>
+            </table>
+
+            <h3>6.2 功能碼與參數</h3>
+            <table>
+                <tr><th>功能碼</th><th>名稱</th><th>參數</th><th>數量限制</th></tr>
+                <tr><td>01</td><td>Read Coils 讀線圈</td><td>起始位址、數量</td><td>1～2000</td></tr>
+                <tr><td>02</td><td>Read Discrete Inputs 讀離散輸入</td><td>起始位址、數量</td><td>1～2000</td></tr>
+                <tr><td>03</td><td>Read Holding Registers 讀保持暫存器</td><td>起始位址、數量</td><td>1～125</td></tr>
+                <tr><td>04</td><td>Read Input Registers 讀輸入暫存器</td><td>起始位址、數量</td><td>1～125</td></tr>
+                <tr><td>05</td><td>Write Single Coil 寫單個線圈</td><td>位址、寫入值（0 關 / 1 開）</td><td>值僅 0 或 1</td></tr>
+                <tr><td>06</td><td>Write Single Register 寫單個暫存器</td><td>位址、寫入值</td><td>0～65535</td></tr>
+                <tr><td>0F</td><td>Write Multiple Coils 寫多個線圈</td><td>起始位址、數量、多寫資料（HEX）</td><td>1～1968，位元組數 = ceil(數量/8)</td></tr>
+                <tr><td>10</td><td>Write Multiple Registers 寫多個暫存器</td><td>起始位址、數量、多寫資料（HEX）</td><td>1～123，位元組數 = 數量×2</td></tr>
+            </table>
+            <p>切換功能碼時表單會自動顯示 / 隱藏：讀取類顯示「數量」，05 / 06 顯示「寫入值」，0F / 10 顯示「數量」與「多寫資料」；多寫資料的位元組數必須與數量相符，否則產生區會直接提示需要的位元組數。</p>
+
+            <h3>6.3 兩個可核對的範例</h3>
+            <p><strong>請求</strong>：從站 17（0x11）、功能碼 03、起始位址 107（0x006B）、數量 3（0x0003）。產生的 RTU 幀為：</p>
+            <pre><code>11 03 00 6B 00 03 76 87</code></pre>
+            <p><strong>回應</strong>：從站 17 回傳 3 個暫存器，幀為：</p>
+            <pre><code>11 03 06 AE 41 56 52 43 40 49 AD</code></pre>
+            <p>解析結果依次顯示：從站位址=17、<code>CRC check passed</code>、功能碼 0x03（Read Holding Registers）、位元組數=6，並列出三個暫存器值 <code>0xAE41=44609</code>、<code>0x5652=22098</code>、<code>0x4340=17216</code>。這兩個報文來自 Modbus 應用協議規範的範例；同樣的請求換成 TCP 模式則產生 <code>00 01 00 00 00 06 11 03 00 6B 00 03</code>（無 CRC）。</p>
+
+            <h3>6.4 異常回應</h3>
+            <p>當功能碼最高位為 1（如 0x83）時按異常回應解析，異常碼含義如下：</p>
+            <table>
+                <tr><th>異常碼</th><th>含義</th><th>常見原因</th></tr>
+                <tr><td>01</td><td>Illegal function 非法功能</td><td>從站不支援該功能碼</td></tr>
+                <tr><td>02</td><td>Illegal data address 非法資料位址</td><td>起始位址 + 數量超出從站位址空間</td></tr>
+                <tr><td>03</td><td>Illegal data value 非法資料值</td><td>數量或多寫資料長度不合法</td></tr>
+                <tr><td>04</td><td>Slave device failure 從站裝置故障</td><td>從站內部錯誤</td></tr>
+                <tr><td>05</td><td>Acknowledge 已確認（處理中）</td><td>從站已接收，需要較長時間處理</td></tr>
+                <tr><td>06</td><td>Slave device busy 從站忙</td><td>從站正在執行長任務</td></tr>
+                <tr><td>08</td><td>Memory parity error 儲存奇偶檢查錯</td><td>從站儲存區異常</td></tr>
+                <tr><td>0A</td><td>Gateway path unavailable 閘道路徑不可用</td><td>閘道未設定好目標裝置</td></tr>
+                <tr><td>0B</td><td>Gateway target failed to respond 閘道目標無回應</td><td>目標裝置離線</td></tr>
+            </table>
+            <p>產生區下方會提示幀長，例如「8 bytes (slave address + PDU + CRC16)」；<strong>Copy Frame</strong> 複製報文，<strong>Send to Main</strong> 把報文填進主視窗傳送框並切換為 HEX 傳送。</p>
+
+            <h2 id="tw-s7">7. Modbus 主站輪詢</h2>
+            <p>在 Modbus 視窗左下角點選 <strong>Modbus Master Polling</strong>（Modbus 主站輪詢）開啟輪詢面板，依表格週期性讀取從站資料。</p>
+            <figure>
+                <img src="assets/manual/modbus-polling.png" alt="Modbus master polling with three poll items" loading="lazy" />
+                <figcaption>圖 6：主站輪詢。三行分別是讀保持暫存器（2 個 uint16）、讀輸入暫存器（float32）與讀線圈（8 位），狀態為 OK 並顯示讀取耗時。</figcaption>
+            </figure>
+
+            <table>
+                <tr><th>區域</th><th>欄位</th><th>說明</th></tr>
+                <tr><td>工具列</td><td>Interval / Timeout / Retries</td><td>輪詢間隔 100～60000 ms；單次回應逾時 50～10000 ms；逾時或回應無效時的重試次數 0～10</td></tr>
+                <tr><td>輪詢項</td><td>On / Slave / Function / Start / Qty</td><td>站號 1～247；功能碼僅支援 01 / 02 / 03 / 04；數量限制與上一節相同</td></tr>
+                <tr><td>輪詢項</td><td>Data type / Word order</td><td>uint16 / int16 / uint32 / int32 / float32；32 位類型需要偶數個暫存器，字序可選 Big-endian（高字在前）或 Word-swapped（字交換）</td></tr>
+                <tr><td>結果</td><td>Status / Value</td><td>OK 顯示耗時；失敗為 Timeout、Invalid response 或 Device exception: 異常碼；Value 依資料類型與字序顯示</td></tr>
+            </table>
+
+            <ul>
+                <li><strong>幀格式隨連線方式變化</strong>：序列埠與 UDP 使用 Modbus RTU（帶 CRC16），TCP 用戶端與伺服器使用 Modbus TCP（MBAP）。這也是許多人「用網路埠連 Modbus 卻一直逾時」的原因——先用第 6 節的工具確認實際報文格式。</li>
+                <li><strong>TCP 伺服器</strong>需要在頂部選擇 <strong>Target client</strong>（目標用戶端），請求只發給它，也只解析它的回應，其餘用戶端資料仍照常顯示。</li>
+                <li><strong>接收接管</strong>：輪詢期間回應幀由輪詢器接管，不刷新主視窗接收區；停止輪詢或關閉視窗後自動恢復。與檔案協議傳輸互斥：協議傳輸中不能啟動輪詢，輪詢中不能用協議傳檔。</li>
+                <li><strong>單次寫入</strong>：選擇 05（線圈，0 / 1）或 06（暫存器）並填寫位址與值，點選 <strong>Write</strong>；輪詢進行中不可寫入。結果提示寫入成功、逾時、裝置異常或回應無效。</li>
+                <li>線路回顯、干擾或殘留回應會被逐位元組丟棄並重新對齊，不會卡住輪詢；連線中斷時輪詢自動停止並提示。</li>
+                <li>輪詢項與間隔 / 逾時 / 重試隨設定檔儲存，下次開啟自動恢復。</li>
+            </ul>
+
+            <h2 id="tw-s8">8. 自訂協議</h2>
+            <p>底部狀態列的 <strong>Custom Protocol</strong>（自訂協議）把接收到的位元組依你定義的幀結構切分、驗證並轉換成欄位，是處理私有二進位協議與文字協議的核心功能。</p>
+
+            <h3>8.1 視窗、總開關與協議清單</h3>
+            <figure>
+                <img src="assets/manual/custom-protocol.png" alt="Custom protocol window with two parsed protocols" loading="lazy" />
+                <figcaption>圖 7：自訂協議視窗。左側是兩個協議（一個位元組協議、一個文字協議），右側同時顯示原始幀（Raw =&gt;）與解析結果，底部統計接收位元組、幀數與錯誤數。</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Master: On / Off</strong>（總開關）：開啟後主視窗才把收到的資料轉發到本視窗解析；關閉後停止轉發。視窗關閉時也停止轉發。</li>
+                <li><strong>Enable</strong>（啟用）：每個協議獨立勾選。新建協議預設不啟用，需要手動勾選才會參與解析；協議越多解析越慢。</li>
+                <li>清單中的 <strong>Edit</strong>（編輯）/ <strong>Generate</strong>（產生資料）/ <strong>Curve</strong>（曲線，需在編輯時勾選曲線）/ <strong>Delete</strong>（刪除，會二次確認）。</li>
+                <li><strong>Import / Export</strong>（匯入 / 匯出）：在 CIF 檔案之間遷移協議設定；匯入前會確認覆蓋並重新載入解析器，匯出前會自動儲存目前設定。</li>
+                <li><strong>Show raw</strong>（顯示原始資料）/ <strong>Save raw</strong>（儲存原始）/ <strong>Save parsed</strong>（儲存解析）：儲存的檔案位於程式目錄 <code>Data</code>，命名為 <code>Data_日期_時間_原始.txt</code> 與 <code>Data_日期_時間_解析.txt</code>。</li>
+                <li>底部狀態行統計「已接收位元組 · 已解析幀數 · 錯誤幀數」。</li>
+            </ul>
+
+            <h3>8.2 位元組形式</h3>
+            <p>位元組形式的幀依 <strong>幀頭 + 長度欄位（可選）+ 資料區 + 檢查碼（可選）+ 幀尾（可選）</strong> 排列，所有結構值都以 HEX 填寫。</p>
+            <figure>
+                <img src="assets/manual/protocol-editor.png" alt="Custom protocol editor for a byte protocol" loading="lazy" />
+                <figcaption>圖 8：位元組協議的編輯視窗。幀頭 <code>11 03</code>，長度方式「From Length Field」（長度欄位 1 位元組、大端、修正 0），三個欄位從資料區位移 0 / 2 / 4 讀取；檢查碼與曲線設定在同一視窗下方。</figcaption>
+            </figure>
+
+            <h4>幀結構與長度</h4>
+            <table>
+                <tr><th>設定</th><th>含義</th></tr>
+                <tr><td>Header / Tail</td><td>幀頭 / 幀尾，HEX 字串，可留空。留空幀頭時依位元組流順序切幀，容易誤判，建議至少設定幀頭。</td></tr>
+                <tr><td>Length mode：Fixed</td><td>固定長度填的是<strong>整幀位元組數</strong>（含幀頭 / 檢查碼 / 幀尾），資料區 = 整幀 − 幀頭 − 檢查碼 − 幀尾；填 0 表示由幀尾決定幀結束。</td></tr>
+                <tr><td>Length mode：From Length Field</td><td>讀取幀內的長度欄位：<strong>Field Offset</strong> 是長度欄位相對幀頭結束位置的位移（0 = 緊接幀頭），<strong>Field Size</strong> 1～4 位元組，可選大端 / 小端，<strong>Length Adjust</strong> 為修正值：資料區長度 = 長度欄位值 + 修正。若長度值把 2 位元組檢查碼也算進去，就填 −2。</td></tr>
+                <tr><td>Field Offset（欄位位移基準）</td><td>決定欄位清單裡位移的起點：<em>Relative to data area</em>（相對資料區，預設）或 <em>Relative to whole frame</em>（相對整幀，從幀頭第 0 位元組算）。</td></tr>
+            </table>
+            <div class="warn">
+                <strong>位移不要壓到幀結構上</strong>
+                選擇「相對整幀」時，欄位不能覆蓋幀頭、長度欄位、檢查碼與幀尾，產生資料時會被拒絕並提示「Field … overlaps the header / length field / checksum / tail」。
+            </div>
+
+            <h4>檢查碼</h4>
+            <ul>
+                <li>可選演算法：8 位累加和（Sum8）、8 位 XOR（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32。</li>
+                <li><strong>Include header in checksum</strong>（檢查碼是否包含幀頭）；<strong>Checksum Byte Order</strong>（檢查碼在幀中的位元組序），Modbus 類協議通常是低位元組在前。</li>
+                <li>檢查碼位於資料區之後、幀尾之前；解析時不一致會給出「Checksum failed …: computed 0x…, frame 0x…」。</li>
+            </ul>
+
+            <h4>欄位類型</h4>
+            <table>
+                <tr><th>類型</th><th>佔用位元組</th><th>解析方式</th></tr>
+                <tr><td><code>uint8</code> / <code>int8</code></td><td>1</td><td>無號 / 有號位元組</td></tr>
+                <tr><td><code>uint16</code> / <code>int16</code></td><td>2</td><td>依欄位的大端 / 小端設定讀取</td></tr>
+                <tr><td><code>uint32</code> / <code>int32</code> / <code>float32</code></td><td>4</td><td>整數或 IEEE-754 單精度浮點</td></tr>
+                <tr><td><code>float64</code></td><td>8</td><td>雙精度浮點</td></tr>
+                <tr><td><code>ascii</code></td><td>Length 位元組</td><td>依 UTF-8 解碼，尾部 <code>00</code> 自動去掉</td></tr>
+                <tr><td><code>hex</code></td><td>Length 位元組</td><td>原樣顯示為 HEX</td></tr>
+            </table>
+            <p>數值欄位的位移與長度限制在 0～65535；字元 / HEX 欄位必須填寫 Length；欄位名用於顯示與曲線，重名會自動追加序號。</p>
+
+            <h4>完整範例：Modbus RTU 回應</h4>
+            <p>把第 6 節的回應幀當作自訂協議解析，設定如下：</p>
+            <table>
+                <tr><th>項目</th><th>值</th></tr>
+                <tr><td>Data Format</td><td>Bytes (HEX)</td></tr>
+                <tr><td>Header / Tail</td><td><code>11 03</code> / 空</td></tr>
+                <tr><td>Length mode</td><td>From Length Field：Offset 0、Size 1、Big-endian、Adjust 0</td></tr>
+                <tr><td>Checksum</td><td>CRC-16/MODBUS，Include header = 是，Little-endian</td></tr>
+                <tr><td>欄位</td><td>Temperature x100（uint16 @0）、Humidity x100（uint16 @2）、Pressure x10（uint16 @4），位移相對資料區</td></tr>
+            </table>
+            <p>當裝置回傳溫度 28.40 ℃、濕度 41.20 %RH、氣壓 1013.2 hPa 時，資料區為 <code>0B 18 10 18 27 94</code>，整幀為：</p>
+            <pre><code>11 03 06 0B 18 10 18 27 94 53 54</code></pre>
+            <p>解析結果：</p>
+            <pre><code>21:05:11.111 Raw =&gt; 11 03 06 0B 18 10 18 27 94 53 54
+21:05:11.111 [Modbus RTU Reply] Temperature x100=2840  Humidity x100=4120  Pressure x10=10132</code></pre>
+            <p>欄位值本身不做單位換算，乘 0.01 之類的縮放請在閱讀時換算，或直接按「原始暫存器值」命名（如 <code>Temperature x100</code>）。</p>
+
+            <h3>8.3 文字形式</h3>
+            <p>文字協議適合 <code>KEY:VALUE</code>、CSV、NMEA 之類的行文字，幀頭 / 幀尾直接填文字，支援 <code>\r</code>、<code>\n</code>、<code>\t</code> 轉義；不填幀尾時依換行切幀。</p>
+            <table>
+                <tr><th>設定</th><th>說明</th></tr>
+                <tr><td>Separators（分隔字元）</td><td>預設 <code>,;|\t</code>（逗號、分號、垂直線、定位字元）。直接輸入空格即依空格切分：連續空格視為一個，首尾空格不產生空項。</td></tr>
+                <tr><td>Field Offset（文字）</td><td>填「第幾個分割項」，從 0 開始。例如第 3 項填 2。</td></tr>
+                <tr><td>Field key（欄位頭）</td><td>可選，如 <code>temp:</code>。填了欄位頭就依關鍵字取值（跳過 <code>:</code> <code>=</code> 與空格），不再依分割項；同一協議裡所有欄位必須統一用欄位頭或統一用序號，混用會拒絕產生。</td></tr>
+                <tr><td>文字檢查碼</td><td>勾選檢查碼後，幀尾之前用 <code>*</code> 分隔十六進位檢查碼（位數不足補 0）。預設檢查範圍是 <code>*</code> 之前的資料區，可勾選把幀頭也算進去。</td></tr>
+            </table>
+
+            <h4>範例一：CSV 行</h4>
+            <p>協議設定：Header <code>WX,</code>、Tail 空、Separators <code>,</code>；欄位 Station（ascii，序號 0）、Temperature（float32，序號 1）、Humidity（float32，序號 2）、Pressure（float32，序號 3）。裝置上報：</p>
+            <pre><code>WX,ST01,23.5,41.2,1013.2</code></pre>
+            <p>解析結果：<code>[Weather Line] Station=ST01  Temperature=23.5  Humidity=41.2  Pressure=1013.2</code>。</p>
+
+            <h4>範例二：帶 Sum8 檢查碼的文字幀</h4>
+            <p>保持上面的設定，勾選檢查碼並選擇 Sum8（8 位累加和）、不包含幀頭。上例資料區 <code>ST01,23.5,41.2,1013.2</code> 的累加和為 <code>0x3E</code>，因此完整幀為：</p>
+            <pre><code>WX,ST01,23.5,41.2,1013.2*3E</code></pre>
+            <p>如果勾選「包含幀頭」，則範圍變成 <code>WX,ST01,23.5,41.2,1013.2</code>，累加和為 <code>0x19</code>，幀尾應為 <code>*19</code>。NMEA 語句的 <code>*47</code> 屬於同一類寫法（XOR 檢查碼、不含 <code>$</code>）：把 <code>$GPGGA,</code> 當作幀頭、檢查範圍不含幀頭、演算法選 Xor8，<code>*</code> 之前資料區的 XOR 值正好是 <code>47</code>。</p>
+
+            <h3>8.4 解析失敗的常見提示</h3>
+            <table>
+                <tr><th>提示</th><th>原因</th><th>處理</th></tr>
+                <tr><td>Header is not valid HEX / Tail is not valid HEX</td><td>位元組協議的幀頭 / 幀尾填了非十六進位字元</td><td>改成 <code>AA 55</code> 這類寫法，允許空格與 <code>0x</code></td></tr>
+                <tr><td>Length field position … exceeds the … limit</td><td>長度欄位位移過大</td><td>確認位移是相對幀頭結束位置</td></tr>
+                <tr><td>Abnormal length value (raw …, adjusted …)</td><td>讀到的長度值不合理，多半是幀頭錯位</td><td>檢查幀頭是否唯一、是否漏掉前置位元組</td></tr>
+                <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>檢查範圍或演算法不對</td><td>確認是否包含幀頭、位元組序、演算法變體</td></tr>
+                <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>欄位位移 + 長度超過資料區</td><td>調整位移或長度方式</td></tr>
+                <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>文字序號超出實際分割項</td><td>檢查分隔字元與序號</td></tr>
+                <tr><td>No *XX checksum found before the tail</td><td>文字協議啟用了檢查碼但幀裡沒有 <code>*</code></td><td>補上 <code>*檢查碼</code> 或關閉檢查碼</td></tr>
+                <tr><td>Receive buffer overflow; the oldest data was dropped</td><td>長時間找不到幀頭，緩衝被頂滿</td><td>檢查幀頭 / 幀尾 / 長度設定</td></tr>
+            </table>
+            <p>失敗的行會同時給出原始幀，格式為 <code>時間 [協議名] parse error: 原因; raw: 原始位元組</code>，方便直接對照裝置文件。</p>
+
+            <h3>8.5 資料產生</h3>
+            <p>協議清單中的 <strong>Generate</strong>（產生）開啟產生視窗，依欄位填寫值，視窗即時組幀。</p>
+            <figure class="narrow">
+                <img src="assets/manual/data-generator.png" alt="Protocol data generator with generated frame" loading="lazy" />
+                <figcaption>圖 9：資料產生視窗。溫度依步長遞增、濕度在範圍內隨機，底部即時顯示產生的 11 位元組幀；可直接傳送、定時傳送或送進主視窗傳送框。</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Mode</strong>：Manual（手動）、Random（隨機，依 Min / Max 取值）、Increment（遞增，依 Step 在 Min / Max 內回繞）。隨機與遞增在每次傳送成功後更新，搭配定時傳送可以讓曲線連續變化。</li>
+                <li>幀頭、長度欄位、檢查碼與幀尾由協議定義自動填入；文字協議未設定幀尾時產生結果自動追加換行，保證能被自己回讀。</li>
+                <li><strong>Send to Main</strong>（傳送到主視窗）把產生幀填入傳送框；產生幀留在傳送框期間，單筆傳送不會附加換行，修改內容後恢復依開關處理。</li>
+                <li><strong>Timed Send</strong>（定時傳送）依間隔連續傳送；<strong>Send</strong> 立即傳送一次，均使用主視窗目前連線。</li>
+                <li>欄位值、模式、步長與範圍儲存在 <code>CustomProtocols.cif</code>，下次開啟自動恢復；若下一幀無法產生，會保留上一次有效值繼續定時傳送並在狀態行提示。</li>
+            </ul>
+
+            <h3>8.6 曲線</h3>
+            <p>編輯協議時勾選 <strong>Curve</strong>，並在欄位清單中勾選要繪製的數值欄位；協議列的 <strong>Curve</strong> 按鈕才會可用。曲線視窗 X 軸為接收時間，支援勾選顯示哪幾條曲線、<strong>Clear Data</strong>（清空資料）、滾輪縮放與拖曳，配色跟隨主程式主題。</p>
+            <figure>
+                <img src="assets/manual/protocol-curve.png" alt="Protocol curve window with two series" loading="lazy" />
+                <figcaption>圖 10：協議曲線。溫度與濕度兩條曲線來自同一個位元組協議的兩個欄位，底部顯示曲線數與資料點數。</figcaption>
+            </figure>
+
+            <h3>8.7 儲存與匯入匯出</h3>
+            <ul>
+                <li>「Save raw / Save parsed」開啟後，解析視窗內產生的資料會即時寫入 <code>Data</code> 目錄，便於事後用腳本或 Excel 分析。</li>
+                <li>協議設定儲存在 <code>Config/CustomProtocols.cif</code>，與 <code>AppConfig.cif</code> 同目錄；啟動時自動載入。</li>
+                <li>需要交付給同事時，用 <strong>Export</strong> 匯出 CIF，對方用 <strong>Import</strong> 匯入即可，無需手工重建欄位。</li>
+            </ul>
+
+            <h2 id="tw-s9">9. 自動應答與觸發規則</h2>
+            <p>底部狀態列的 <strong>Auto Reply</strong>（自動應答）視窗提供三件事：命中內容自動回發、逾時未應答自動重發、連線中斷自動重新連線；右上角的 <strong>Scripting</strong>（腳本化）進入表達式腳本視窗（見第 10 節）。</p>
+            <figure>
+                <img src="assets/manual/auto-reply.png" alt="Auto reply window with reply and resend rules" loading="lazy" />
+                <figcaption>圖 11：自動應答視窗。三條應答規則（AT+CSQ、PING、Modbus 讀請求）與一條逾時重發規則；底部狀態顯示「Auto-replied with 4 bytes」。</figcaption>
+            </figure>
+
+            <h3>9.1 應答規則（Reply rules）</h3>
+            <table>
+                <tr><th>欄</th><th>說明</th></tr>
+                <tr><td>On</td><td>是否啟用該行</td></tr>
+                <tr><td>Match / Pattern</td><td>比對方式 <strong>Text</strong>（依目前收送編碼的文字）或 <strong>HEX</strong>（依位元組），以及比對內容。比對語義是「包含」：文字區分大小寫，HEX 依連續位元組序列尋找，比對內容不能為空</td></tr>
+                <tr><td>Reply as / Reply</td><td>回發方式與內容，同樣支援 Text / HEX；HEX 允許空格與 <code>0x</code> 前綴</td></tr>
+                <tr><td>Delay</td><td>收到後延遲多少毫秒再回發，0 表示立即傳送（0～60000）</td></tr>
+                <tr><td>Cooldown</td><td>同一規則的冷卻時間（0～3 600 000 ms），冷卻期內不重複觸發，避免對端連發時被刷屏</td></tr>
+            </table>
+
+            <p>圖中三條規則及含義：</p>
+            <table>
+                <tr><th>Match</th><th>Reply</th><th>說明</th></tr>
+                <tr>
+                    <td>Text <code>AT+CSQ</code></td>
+                    <td>HEX <code>2B 43 53 51 3A 20 32 32 2C 39 39 0D 0A 0D 0A 4F 4B 0D 0A</code></td>
+                    <td>模擬 SIM800 的應答：<code>+CSQ: 22,99\r\n\r\nOK\r\n</code>，共 19 位元組。文字要帶換行時，用 HEX 寫 <code>0D 0A</code> 最直觀</td>
+                </tr>
+                <tr>
+                    <td>Text <code>PING</code></td>
+                    <td>Text <code>PONG</code></td>
+                    <td>最簡單的文字心跳應答</td>
+                </tr>
+                <tr>
+                    <td>HEX <code>01 03 00 00 00 02</code></td>
+                    <td>HEX <code>01 03 04 12 34 56 78 81 07</code></td>
+                    <td>模擬 Modbus 從站：收到「讀 2 個保持暫存器」的請求（比對不必寫 CRC），延遲 20 ms 回 2 個暫存器 <code>0x1234</code> / <code>0x5678</code> 的合法應答（末尾 <code>81 07</code> 為 CRC16）</td>
+                </tr>
+            </table>
+            <div class="note">
+                <strong>比對與限流</strong>
+                文字比對區分大小寫且要求目前編碼能解出該文字；HEX 比對是位元組子字串尋找，所以可以只寫請求的前幾個位元組。視窗內每秒最多傳送 50 幀，超過會跳過並記錄「Sending too frequently; skipped」。
+            </div>
+
+            <h3>9.2 逾時重發規則（Resend rules）</h3>
+            <table>
+                <tr><th>欄</th><th>說明</th></tr>
+                <tr><td>Send as / Send</td><td>主動傳送的方式（Text / HEX）與內容</td></tr>
+                <tr><td>Expect / Expect data</td><td>期望的應答類型：<strong>None (any data)</strong> 表示收到任意資料都算應答；也可選 Text / HEX 並依包含比對</td></tr>
+                <tr><td>Interval</td><td>每輪傳送間隔（100～3 600 000 ms）</td></tr>
+                <tr><td>Timeout</td><td>等待應答的逾時（50～60000 ms）</td></tr>
+                <tr><td>Retries</td><td>逾時後的重發次數（0～10），耗盡後等待下一輪</td></tr>
+                <tr><td>Status</td><td>即時狀態：Sent; waiting for response、Response received、Resend 1/2、No response; waiting for the next cycle、Sending too frequently; skipped</td></tr>
+            </table>
+            <p>圖中重發規則範例：每 3000 ms 傳送文字 <code>AT</code>，600 ms 內沒收到 <code>OK</code> 就重發，最多 2 次；收到 <code>OK</code> 後結束本次等待，依間隔進入下一輪。行首的 On 未勾選，所以只展示設定不實際傳送。</p>
+
+            <h3>9.3 自動重新連線（Auto reconnect）</h3>
+            <ul>
+                <li><strong>Reconnect interval</strong>：重連間隔 500～60000 ms；<strong>Max attempts</strong>：最大嘗試次數 0～100，0 表示不限（輸入框右側顯示 Unlimited）。</li>
+                <li>TCP 用戶端對端中斷或通道發生錯誤時自動重連，重連期間不彈錯誤框，狀態列顯示重連進度與結果（Connection lost; reconnecting…、Reconnect attempt n failed、Reconnected、Reconnect failed; stopped）。</li>
+                <li>手動開啟 / 關閉連線會取消自動重連；若重連嘗試正在執行，手動開啟會等該次嘗試結束後再執行，避免同時佔用通道。</li>
+                <li>與應答 / 重發規則不同，自動重連設定對「目前和下一次連線」持續生效；應答與重發規則在關閉本視窗後停止執行（設定保留）。</li>
+            </ul>
+
+            <h3>9.4 接收探針與輪詢接管</h3>
+            <ul>
+                <li>應答 / 重發 / 腳本透過「接收探針」觀察資料，只讀取不影響接收區顯示；已傳送與已接收內容仍照常記錄。</li>
+                <li>Modbus 主站輪詢進行時，應答幀由輪詢器接管，探針收不到資料，視窗底部顯示「Polling takeover: reply / resend rules paused」，停止輪詢後自動恢復。</li>
+                <li>規則與兩個總開關隨 <code>AppConfig.cif</code> 儲存，下次開啟自動恢復。</li>
+            </ul>
+
+            <h2 id="tw-s10">10. 表達式腳本</h2>
+            <p>在自動應答視窗右上角點選 <strong>Scripting</strong>（腳本化）開啟腳本視窗：收到符合的內容時逐行執行腳本，可計算檢查碼、記錄日誌並自動傳送。</p>
+            <figure>
+                <img src="assets/manual/scripting.png" alt="Scripting window with rule, script and output" loading="lazy" />
+                <figcaption>圖 12：腳本視窗。規則 Pattern 留空表示任意接收資料都觸發；腳本計算 CRC16、傳送 Modbus 請求並累計觸發次數，輸出區顯示兩次執行結果。</figcaption>
+            </figure>
+
+            <h3>10.1 觸發與執行</h3>
+            <ul>
+                <li>每條規則包含：啟用、觸發方式（Text / HEX）、Pattern（留空 = 任意接收資料）、Cooldown（同一規則的最小觸發間隔，毫秒）與腳本文本。</li>
+                <li>腳本逐行解釋，每行一條語句；<code>#</code> 開頭為註解。執行結果顯示在規則下方（如 <code>Done: sent 1 time(s)</code>）或 <code>Script error: Line n: 原因</code>。</li>
+                <li>輸出面板依時間與規則序號記錄 <code>log</code> 輸出，最多保留 400 行，可按 <strong>Clear</strong> 清空。</li>
+                <li>關閉腳本視窗（或自動應答視窗）後腳本停止執行，設定保留；輪詢接管期間腳本暫停。</li>
+            </ul>
+
+            <h3>10.2 變數與語句</h3>
+            <table>
+                <tr><th>變數</th><th>含義</th></tr>
+                <tr><td><code>rx</code></td><td>本次觸發區塊的文字（依目前收送編碼解碼）</td></tr>
+                <tr><td><code>rxhex</code></td><td>本次觸發區塊的 HEX 字串，如 <code>AA 55 01</code></td></tr>
+                <tr><td><code>rxlen</code></td><td>本次觸發區塊的位元組數</td></tr>
+                <tr><td><code>n</code></td><td>該規則第幾次觸發（從 1 開始）</td></tr>
+                <tr><td><code>t</code></td><td>視窗啟動至今的毫秒數</td></tr>
+            </table>
+            <table>
+                <tr><th>語句</th><th>說明</th></tr>
+                <tr><td><code>let 名 = 表達式</code> / <code>set 名 = 表達式</code></td><td>賦值；變數名以字母或底線開頭，只含字母、數字、底線</td></tr>
+                <tr><td><code>send 表達式</code></td><td>依目前收送編碼把文字傳送出去</td></tr>
+                <tr><td><code>sendhex 表達式</code></td><td>把表達式結果當作 HEX 字串傳送（支援空格、逗號、短橫線與 <code>0x</code>）</td></tr>
+                <tr><td><code>log 表達式</code></td><td>寫入輸出面板</td></tr>
+                <tr><td><code>if 條件 : 動作</code></td><td>條件為真時執行動作；動作為 <code>send</code> / <code>sendhex</code> / <code>log</code></td></tr>
+                <tr><td><code>stop</code></td><td>立即結束本次腳本</td></tr>
+            </table>
+
+            <h3>10.3 表達式與內建函式</h3>
+            <ul>
+                <li>字面量：數字（含 <code>0x1F</code> 十六進位）、字串（單 / 雙引號，支援 <code>\n</code> <code>\r</code> <code>\t</code> <code>\\</code> <code>\"</code> <code>\'</code> <code>\xNN</code>）。</li>
+                <li>運算子：<code>+ - * / %</code>、比較 <code>== != &lt; &lt;= &gt; &gt;=</code>、邏輯 <code>&amp;&amp; || !</code>、三元 <code>? :</code> 與括號。<code>+</code> 只有一方是字串時做串接；<code>==</code> 有一方是字串時依文字比較，否則依數字比較；其餘運算依數字計算。</li>
+                <li>條件為真：非空字串或非零數值。</li>
+            </ul>
+            <table>
+                <tr><th>函式</th><th>參數</th><th>傳回</th></tr>
+                <tr><td><code>len(x)</code></td><td>文字或數字</td><td>文字依目前編碼的位元組數（數字依文字長度）</td></tr>
+                <tr><td><code>hex(x)</code></td><td>文字</td><td>依目前編碼編碼後轉成大寫 HEX 字串（如 <code>41 42</code>），上限 30000 位元組</td></tr>
+                <tr><td><code>unhex(x)</code></td><td>HEX 字串</td><td>依目前編碼解碼成文字；非法 HEX 報錯</td></tr>
+                <tr><td><code>sub(s, start, len)</code></td><td>文字、起始索引、長度</td><td>依字元截取子字串（越界自動收斂）</td></tr>
+                <tr><td><code>subhex(h, start, n)</code></td><td>HEX、起始序號、個數</td><td>依空格 / 逗號 / 短橫線切分後取 n 個位元組，用空格連接並轉大寫</td></tr>
+                <tr><td><code>upper(s)</code> / <code>lower(s)</code> / <code>trim(s)</code></td><td>文字</td><td>轉大寫 / 轉小寫 / 去首尾空白</td></tr>
+                <tr><td><code>num(x)</code></td><td>文字</td><td>解析 <code>0x</code> 十六進位或十進位 / 小數，無法解析傳回 0</td></tr>
+                <tr><td><code>str(x)</code></td><td>任意</td><td>轉成文字</td></tr>
+                <tr><td><code>rep(s, n)</code></td><td>文字、次數</td><td>重複 n 次（n 限制在 0～1000，結果不超過 100000 字元）</td></tr>
+                <tr><td><code>crc16(hex)</code></td><td>HEX 字串</td><td>CRC-16/MODBUS，傳回低位元組在前的大寫 HEX，如 <code>C5 CD</code></td></tr>
+                <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX 字串</td><td>單位元組 XOR / 累加和，傳回兩位大寫 HEX</td></tr>
+                <tr><td><code>rand(a, b)</code></td><td>整數 a、b</td><td>[a, b] 內隨機整數</td></tr>
+                <tr><td><code>now()</code></td><td>無</td><td>目前 Unix 毫秒時間戳</td></tr>
+                <tr><td><code>getv(key)</code></td><td>鍵名</td><td>讀取跨觸發儲存的狀態變數，預設 0</td></tr>
+                <tr><td><code>setv(key, value)</code></td><td>鍵名、值</td><td>寫入狀態變數並傳回該值；狀態保存在記憶體，關窗重置，最多 256 個鍵</td></tr>
+            </table>
+
+            <div class="note">
+                <strong>限制</strong>
+                沒有迴圈語句；單次執行最多 300 行、傳送最多 32 次、表達式最長 8000 字元、括號巢狀最多 64 層、文字去重最長 100000 字元；整個視窗每秒最多傳送 50 幀。未連線時 <code>send</code> / <code>sendhex</code> 報錯並中止。
+            </div>
+
+            <h3>10.4 範例</h3>
+            <h4>範例一：計算 CRC 並傳送（與截圖一致）</h4>
+            <pre><code># reply to a Modbus read with CRC16 and count triggers
+let body = "01 03 00 00 00 0A"
+let c = crc16(body)
+log "crc16=" + c
+sendhex body + " " + c
+let n = setv("cnt", getv("cnt") + 1)
+log "trigger=" + str(n) + " rx=" + trim(rx)</code></pre>
+            <p>逐行說明：第 2～3 行把請求體放進 <code>body</code> 並計算 CRC16，<code>c</code> 得到 <code>C5 CD</code>；第 4 行寫日誌；第 5 行拼出 <code>01 03 00 00 00 0A C5 CD</code> 並傳送；第 6～7 行用狀態變數計數並記錄第幾次觸發與收到的內容。輸出面板對應顯示 <code>crc16=C5 CD</code>、<code>trigger=1 rx=PING</code> 等。</p>
+
+            <h4>範例二：依內容分支回覆</h4>
+            <pre><code>if rx == "PING" : send "PONG"
+if sub(rx, 0, 5) == "AT+CG" : sendhex "0D 0A 4F 4B 0D 0A"
+log "len=" + str(rxlen) + " hex=" + subhex(rxhex, 0, 4)</code></pre>
+            <p>第一條判斷整段文字是否為 <code>PING</code> 並回 <code>PONG</code>；第二條依前綴比對並回 <code>\r\nOK\r\n</code>；第三條輸出位元組數與前 4 個位元組。</p>
+
+            <h4>範例三：隨機資料與定時配合</h4>
+            <pre><code>let v = rand(2000, 3000)
+let h = str(v)
+sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
+            <p>每次觸發取一個隨機數，轉成文字再 <code>hex()</code> 成 HEX 後拼進自訂幀。注意 <code>crc16</code> / <code>xor</code> / <code>sum</code> 只接受 HEX 字串，可直接對拼接好的十六進位串求檢查碼。</p>
+
+            <h2 id="tw-s11">11. 資料回放</h2>
+            <p>自訂協議視窗右上角的 <strong>Data Replay</strong>（資料回放）把接收區儲存到 <code>Data</code> 目錄的日誌依原始時間間隔重放，用於離線復現現場問題，也可以把回放的幀經目前連線真實發出去模擬裝置。</p>
+            <figure>
+                <img src="assets/manual/data-replay.png" alt="Data replay window with parsed frames" loading="lazy" />
+                <figcaption>圖 13：資料回放視窗。日誌解析出 25 幀（RX 20 / TX 5）、260 位元組、時長 5.76 秒；展開「Frame preview」可預覽前 200 幀的相對位移與長度。</figcaption>
+            </figure>
+
+            <h3>11.1 日誌從哪來、怎麼解析</h3>
+            <ul>
+                <li>日誌來自接收區「Save data」寫入的 <code>yyyy-MM-dd_HH-mm-ss.txt</code>，每行以毫秒時間戳開頭；支援中文 / 繁體 / 英文介面寫入的前綴（<code>Sent=&gt;</code>、<code>[RX nB]</code>、<code>[TX nB]</code>、<code>=&gt;</code> 等）。</li>
+                <li>HEX 顯示的紀錄可精確還原為位元組；文字紀錄依目前收送編碼重新編碼；跨行的文字紀錄會合併為一筆；傳送檔案摘要（<code>Sent file=&gt;</code>）與無時間戳的雜項行自動跳過。</li>
+                <li>相對時間以第一筆有效紀錄為 0，依時間戳差值重放；時間倒退的紀錄沿用上一個位移，保證順序。</li>
+            </ul>
+
+            <h3>11.2 參數</h3>
+            <table>
+                <tr><th>選項</th><th>取值</th><th>說明</th></tr>
+                <tr><td>Direction</td><td>RX only / TX only / All</td><td>只回放接收、只回放傳送或全部</td></tr>
+                <tr><td>Decode as</td><td>Auto / Text / HEX</td><td>Auto 僅在內容完全符合 HEX 格式時依 HEX 處理，否則依文字</td></tr>
+                <tr><td>Speed</td><td>0.5x / 1x / 2x / 5x / 10x</td><td>依倍速縮放時間間隔</td></tr>
+                <tr><td>Target</td><td>Protocol window / Current connection</td><td>送入自訂協議視窗離線解析（需視窗已開啟且總開關已啟用），或經目前連線真實傳送（需主視窗已有連線）</td></tr>
+            </table>
+
+            <h3>11.3 進度、預覽與邊界</h3>
+            <ul>
+                <li>解析後顯示彙總：幀數（RX / TX）、總位元組、時長、跳過行數與失敗行數；展開 <strong>Frame preview (first 200)</strong> 可查看前 200 幀的位移、方向與長度。</li>
+                <li>回放中可 <strong>Pause</strong>（暫停）/ <strong>Resume</strong>（繼續）/ <strong>Stop</strong>（停止），進度條與狀態即時刷新；完成後提示已回放幀數。</li>
+                <li>開始前會重新解析目前檔案，檔案不存在、被佔用或路徑為空會立即停止，不會回放上一次的舊幀；回放期間禁止換檔案或重新解析。</li>
+                <li>單次最多載入 200000 幀，超出會在彙總中提示只保留前 200000 幀；關閉視窗立即停止傳送。</li>
+                <li>檔案路徑、方向、解析方式、倍速與目標隨 <code>AppConfig.cif</code> 儲存，下次開啟自動恢復並重新解析。</li>
+            </ul>
+
+            <h2 id="tw-s12">12. 外觀、設定與命令列</h2>
+            <figure class="narrow">
+                <img src="assets/manual/settings-about.png" alt="About window with language, display and encoding settings" loading="lazy" />
+                <figcaption>圖 14：「關於」視窗。可切換介面語言、設定接收區顯示上限 / 分幀逾時 / 收送編碼，並匯出或匯入設定檔。</figcaption>
+            </figure>
+
+            <h3>12.1 介面語言與配色</h3>
+            <ul>
+                <li><strong>Interface language</strong>：簡體中文、繁體中文、English，切換後所有已開啟視窗立即刷新並儲存；首次啟動未設定語言時依系統區域推斷（中文區域用簡體，港澳台用繁體，其他用英文）。</li>
+                <li><strong>配色方案</strong>：底部狀態列右側下拉選單提供 6 套配色——Light（淺色）、Dark（深色）、Ocean（海藍）、Forest（森林）、Violet（紫夜）、Colorful（多彩），選擇後立即生效並自動儲存。</li>
+            </ul>
+
+            <h3>12.2 顯示與編碼</h3>
+            <ul>
+                <li><strong>Display limit</strong>：接收區保留的最大字元數（100K / 200K / 500K / 1M / No limit，預設 200K），不影響計數、儲存與協議解析。</li>
+                <li><strong>Frame timeout</strong>：閒置分幀逾時（Off / 20 / 50 / 100 / 200 ms），每幀單獨一行並帶方向、時間與長度。</li>
+                <li><strong>I/O encoding</strong>：UTF-8 / GBK / ASCII，序列埠、TCP、UDP 的文字收送與檢查碼視窗的文字輸入共用；GBK 適合多數國產裝置的中文報文，ASCII 僅支援 7 位字元。文字顯示採用串流解碼，多位元組字元被拆包也不會出現亂碼。</li>
+            </ul>
+
+            <h3>12.3 設定儲存、匯入與匯出</h3>
+            <ul>
+                <li>所有參數與輸入內容在停頓約 500 ms 後自動寫入 <code>Config/AppConfig.cif</code>，下次啟動自動恢復：序列埠 / TCP / UDP 參數、顯示與傳送選項、單筆與多行傳送內容、定時間隔、輪詢項、自動應答 / 重發 / 重連、回放選項、腳本規則、傳送檔案選項、配色與目前分頁等。</li>
+                <li>自訂協議儲存在同目錄的 <code>CustomProtocols.cif</code>。</li>
+                <li>程式目錄不可寫（如安裝在 <code>Program Files</code> 或 <code>/opt</code>）時自動回退到使用者目錄：Windows 為 <code>%APPDATA%\XinTiao\</code>，Linux 為 <code>~/.config/XinTiao/</code>；兩個目錄都存在設定檔時取最後寫入時間較新的一個。</li>
+                <li>檔案內容損壞時會先備份為 <code>*.bad_日期時間.cif</code> 再重建，避免啟動失敗。</li>
+                <li><strong>Export config / Import config</strong>：匯出目前 <code>AppConfig.cif</code>；匯入時驗證格式並確認覆蓋，重啟後完全生效。</li>
+            </ul>
+
+            <h3>12.4 命令列參數</h3>
+            <table>
+                <tr><th>參數</th><th>說明</th></tr>
+                <tr><td><code>--port &lt;COMx&gt;</code></td><td>指定序列埠，可配合 <code>--baud</code>、<code>--parity</code>、<code>--databits</code>、<code>--stopbits</code> 覆蓋預設參數</td></tr>
+                <tr><td><code>--tcp &lt;host:port&gt;</code></td><td>指定 TCP 用戶端對端</td></tr>
+                <tr><td><code>--udp &lt;localPort&gt;[:&lt;remoteIp&gt;:&lt;remotePort&gt;]</code></td><td>指定 UDP 本地埠，可選指定對端</td></tr>
+                <tr><td><code>--connect</code></td><td>依上述參數立即連線；不帶該參數時只填入介面不連線</td></tr>
+                <tr><td><code>--hex2bin &lt;HEX&gt; &lt;out.bin&gt;</code></td><td>無介面把 HEX 轉成二進位檔後結束</td></tr>
+                <tr><td><code>--bin2hex &lt;in.bin&gt; &lt;out.txt&gt;</code></td><td>無介面把二進位檔轉成 HEX 文字後結束</td></tr>
+                <tr><td><code>--help</code></td><td>顯示命令列用法</td></tr>
+            </table>
+            <p>範例：</p>
+            <pre><code>XinTiao.exe --port COM3 --baud 115200 --connect
+XinTiao.exe --tcp 192.168.1.20:502 --connect
+XinTiao.exe --udp 18080:127.0.0.1:18081 --connect
+XinTiao.exe --hex2bin "01 03 00 00 00 0A" request.bin
+XinTiao.exe --bin2hex request.bin request.txt</code></pre>
+            <p>無介面轉換成功傳回結束碼 0；參數不全、HEX 非法或讀寫失敗傳回 2，並把原因寫到暫存目錄的 <code>XinTiao-cli-error.txt</code>，不會啟動介面。</p>
+
+            <h2 id="tw-s13">13. 常見問題</h2>
+
+            <h3>序列埠打不開，提示被佔用或已拔出？</h3>
+            <p>先關閉其它佔用該序列埠的軟體（偵錯助手、燒錄工具、驅動面板等），或重新插拔裝置。未連線時清單每 2 秒刷新，插入新裝置會在接收區提示「Serial port added」。</p>
+
+            <h3>第一次開啟 UDP 或 TCP 伺服器時 Windows 彈出防火牆提示？</h3>
+            <p>這是系統對「監聽埠」的例行詢問。允許後區域網路內其它裝置才能存取本機埠；只在本機回環測試時選擇取消不影響使用。</p>
+
+            <h3>Modbus 輪詢一直顯示 Timeout？</h3>
+            <ul>
+                <li>確認站號、功能碼、起始位址與數量是否正確；讀線圈 / 離散輸入與讀暫存器用的不是同一類位址空間。</li>
+                <li>確認鏈路對應哪一種幀格式：序列埠與 UDP 用 RTU（帶 CRC16），TCP 用 MBAP（無 CRC）。可先用第 6 節的工具把實際報文解析一遍。</li>
+                <li>檢查序列埠參數（鮑率、同位元檢查）與逾時時間；匯流排較長或從站較慢時把 Timeout 調到 1000 ms 以上。</li>
+                <li>若狀態為 Device exception，依第 6.4 節的異常碼判斷是從站不支援還是位址越界。</li>
+            </ul>
+
+            <h3>自訂協議視窗沒有任何輸出？</h3>
+            <ul>
+                <li>檢查左上角總開關是否為 <strong>Master: On</strong>，協議行是否勾選 <strong>Enable</strong>。</li>
+                <li>確認幀頭與裝置實際傳送的位元組一致（注意有些裝置會先發 0x00 或長度前綴）。</li>
+                <li>臨時開啟 <strong>Show raw</strong> 查看原始位元組；若連 Raw 行都沒有，表示資料沒有到達主視窗或總開關未開啟。</li>
+                <li>出現 parse error 時對照第 8.4 節的提示表定位。</li>
+            </ul>
+
+            <h3>腳本報「Line n: …」怎麼辦？</h3>
+            <p>行號從 1 開始，表示腳本的第 n 行。常見原因：使用了不支援的語句（例如直接寫 <code>setv(...)</code> 而不賦值給變數）、函式參數個數不對、字串未閉合、HEX 字串裡有非法字元。把該行改成完整語句後重新觸發即可。</p>
+
+            <h3>為什麼接收區的內容越來越少？</h3>
+            <p>接收區達到「Display limit」後會依整行丟棄最舊的內容，這是顯示層的保護，不影響位元組計數、<code>Data</code> 日誌與協議解析。需要保留更長內容時在「關於」中調大上限或選 No limit，並把 Save data 開啟。</p>
+
+            <h3>資料都儲存在哪裡？</h3>
+            <p>設定檔在程式目錄 <code>Config\AppConfig.cif</code> 與 <code>CustomProtocols.cif</code>（不可寫時回退到使用者目錄）；接收日誌與原始流在程式目錄 <code>Data</code> 資料夾（不可寫時回退到使用者目錄），包括 <code>yyyy-MM-dd_HH-mm-ss.txt</code>、<code>Raw_*.bin</code> 以及協議視窗的 <code>Data_*_原始.txt</code> / <code>Data_*_解析.txt</code>。</p>
+
+            <h3>資料回放點了 Start replay 沒反應？</h3>
+            <p>先確認彙總中的幀數不為 0；再檢查 Target：選 Protocol window 需要協議視窗已開啟且總開關為 On，選 Current connection 需要主視窗已經連線。目標不可用時會提示並停止。</p>
+
+            <h2 id="tw-s14">14. 附錄：範例資料與 CRC 速查</h2>
+
+            <h3>14.1 文中範例的來源</h3>
+            <ul>
+                <li><strong>AT+CSQ / AT+GMR</strong>：SIMCom SIM800 系列 AT 指令手冊範例，應答 <code>+CSQ: 22,99</code> 與 <code>Revision:1418B05SIM800L24</code>，傳回 <code>OK</code>。</li>
+                <li><strong>$GPGGA / $GPRMC</strong>：NMEA 0183 公開文件中的定位語句範例，<code>*47</code> 與 <code>*6A</code> 為 XOR 檢查碼（不含 <code>$</code>）。</li>
+                <li><strong>11 03 00 6B 00 03 / 11 03 06 AE 41 56 52 43 40 49 AD</strong>：Modbus 應用協議規範中的讀保持暫存器請求與回應範例（從站 0x11，起始位址 107，數量 3）。</li>
+                <li>其餘自訂協議、文字協議、腳本與回放範例均為依公開規則構造的示範資料，不對應任何真實裝置。</li>
+            </ul>
+
+            <h3>14.2 CRC-16/MODBUS 速查</h3>
+            <p>下表為常見請求幀的檢查結果（低位元組在前，可直接附加到報文末尾）：</p>
+            <table>
+                <tr><th>報文內容</th><th>CRC16（附加順序）</th><th>完整幀</th></tr>
+                <tr><td><code>01 03 00 00 00 01</code></td><td><code>84 0A</code></td><td><code>01 03 00 00 00 01 84 0A</code></td></tr>
+                <tr><td><code>01 03 00 00 00 02</code></td><td><code>C4 0B</code></td><td><code>01 03 00 00 00 02 C4 0B</code></td></tr>
+                <tr><td><code>01 03 00 00 00 0A</code></td><td><code>C5 CD</code></td><td><code>01 03 00 00 00 0A C5 CD</code></td></tr>
+                <tr><td><code>01 06 00 01 00 64</code></td><td><code>D9 E1</code></td><td><code>01 06 00 01 00 64 D9 E1</code></td></tr>
+                <tr><td><code>02 01 00 00 00 08</code></td><td><code>3D FF</code></td><td><code>02 01 00 00 00 08 3D FF</code></td></tr>
+                <tr><td><code>11 03 00 6B 00 03</code></td><td><code>76 87</code></td><td><code>11 03 00 6B 00 03 76 87</code></td></tr>
+            </table>
+
+            <h3>14.3 快速鍵與狀態提示</h3>
+            <table>
+                <tr><th>操作</th><th>方式</th></tr>
+                <tr><td>搜尋 / 過濾接收內容</td><td><kbd>Ctrl</kbd> + <kbd>F</kbd> 開啟，<kbd>Enter</kbd> 找下一個，<kbd>Esc</kbd> 關閉並取消過濾</td></tr>
+                <tr><td>複製 / 全選接收區</td><td><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>Ctrl</kbd> + <kbd>A</kbd>，或右鍵選單</td></tr>
+                <tr><td>連線狀態</td><td>頂部右側標籤：Disconnected、TCP connected …、TCP listening …、Disconnecting…</td></tr>
+                <tr><td>接收提示</td><td>Paused · N K chars buffered、Display limit reached; oldest content discarded</td></tr>
+                <tr><td>序列埠熱插拔</td><td>Serial port added / removed</td></tr>
+            </table>
+
+        </article>
+    </div>
+</div>
+
+<!-- ==================== English ==================== -->
+<div class="lang-block" data-lang="en">
+
+    <div class="manual-hero">
+        <h1>XinTiao User Guide</h1>
+        <p class="meta">Applies to version 2.6.1 · Windows and Linux desktop editions · Screenshots are taken from the English UI</p>
+    </div>
+
+    <div class="manual-grid">
+
+        <nav class="manual-toc">
+            <strong>Contents</strong>
+            <a href="#en-s1">1. Quick start</a>
+            <a href="#en-s2">2. Connections</a>
+            <a href="#en-s3">3. Receive area</a>
+            <a href="#en-s4">4. Send area and file transfer</a>
+            <a href="#en-s5">5. Checksum</a>
+            <a href="#en-s6">6. Modbus tool</a>
+            <a href="#en-s7">7. Modbus master polling</a>
+            <a href="#en-s8">8. Custom protocols</a>
+            <a href="#en-s9">9. Auto reply and triggers</a>
+            <a href="#en-s10">10. Expression scripts</a>
+            <a href="#en-s11">11. Data replay</a>
+            <a href="#en-s12">12. Appearance, settings and command line</a>
+            <a href="#en-s13">13. FAQ</a>
+            <a href="#en-s14">14. Appendix: sample data and CRC table</a>
+        </nav>
+
+        <article class="manual-body">
+
+            <p>This page is the complete guide to XinTiao, following the workflow <em>connect → exchange → checksum → protocols → automation → replay</em>. Every feature is described with copy-ready example frames. All sample data comes from public sources: the <code>AT+CSQ</code> / <code>AT+GMR</code> responses from the SIMCom SIM800 AT command manual, the <code>$GPGGA</code> / <code>$GPRMC</code> sentences from the NMEA 0183 documentation, and the slave 0x11 read-holding-registers example from the Modbus Application Protocol Specification. No real project data is used.</p>
+
+            <div class="note">
+                <strong>Interface language</strong>
+                The UI is available in Simplified Chinese, Traditional Chinese and English; switching takes effect immediately for all open windows. The screenshots use the English UI, so button names below refer to the English labels.
+            </div>
+
+            <h2 id="en-s1">1. Quick start</h2>
+
+            <h3>1.1 Get and install</h3>
+            <ul>
+                <li><strong>Windows (recommended)</strong>: install from the Microsoft Store (search for XinTiao), or download the portable ZIP from the home page (x64, NativeAOT, no .NET runtime needed).</li>
+                <li><strong>Linux (Kylin, UOS and others)</strong>: extract the package and run <code>bash install.sh</code>. The script creates the desktop entry and adds the current user to <code>dialout</code> / <code>uucp</code>; log out and back in for serial permissions to apply.</li>
+            </ul>
+
+            <h3>1.2 Main window at a glance</h3>
+            <p>The main window has four areas: connection tabs on the left (Serial / TCP / UDP), the receive area at the top right, the send area at the bottom right, and a status bar that hosts the tool buttons and byte counters.</p>
+            <figure>
+                <img src="assets/manual/main-window.png" alt="Main window with an AT command session" loading="lazy" />
+                <figcaption>Figure 1: Main window. TCP client parameters on the left, framed RX/TX records in the receive area, the send area below, and the Checksum, Modbus, Custom Protocol, Auto Reply, theme and About entries in the status bar.</figcaption>
+            </figure>
+
+            <h3>1.3 First exchange: an AT command round trip</h3>
+            <p>This walkthrough uses the most common query of cellular modules (example from the SIMCom SIM800 AT command manual):</p>
+            <ol>
+                <li>Pick the channel on the left. For a serial device choose <strong>Serial</strong>, set the baud rate (115200 is common), parity, data bits and stop bits, then click <strong>Open Port</strong>. For network debugging choose <strong>TCP</strong>, keep the mode <strong>Client (connect out)</strong>, fill in the remote IP / port and click <strong>Connect</strong>.</li>
+                <li>The status badge at the top right turns green and shows something like <code>TCP connected 127.0.0.1:18090</code>.</li>
+                <li>In the send area keep <strong>Text send</strong>, turn on <strong>Append CRLF</strong>, type <code>AT+CSQ</code> and click <strong>Send</strong>.</li>
+                <li>The receive area shows two lines: <code>[TX 8B] AT+CSQ</code> and <code>[RX 19B] +CSQ: 22,99 OK</code>. The 19 bytes are 11 visible characters <code>+CSQ: 22,99</code> + 2 CRLF + 2 CRLF + <code>OK</code> (2 bytes) + 2 CRLF.</li>
+            </ol>
+            <div class="note">
+                <strong>Reading the line prefixes</strong>
+                <code>[RX nB]</code> means n bytes received and framed by idle time; <code>[TX nB]</code> is the echo of sent data (requires <strong>Show sent</strong>). Without framing, received lines start with <code>=&gt; </code> and sent lines with <code>Sent=&gt; </code>.
+            </div>
+
+            <h2 id="en-s2">2. Connections</h2>
+
+            <table>
+                <tr><th>Channel</th><th>Parameters</th><th>Notes</th></tr>
+                <tr>
+                    <td>Serial</td>
+                    <td>Port / Baud Rate / Parity / Data Bits / Stop Bits</td>
+                    <td>Ports are listed automatically and refreshed every 2 seconds while disconnected; plugging or unplugging a device is reported in the receive area. A failed open warns that the port may be busy or the device unplugged.</td>
+                </tr>
+                <tr>
+                    <td>TCP client</td>
+                    <td>Local IP / Local Port, Remote IP / Remote Port</td>
+                    <td>Local port 0 lets the system choose; local IP 0.0.0.0 means any adapter. Click <strong>Connect</strong> to dial out.</td>
+                </tr>
+                <tr>
+                    <td>TCP server</td>
+                    <td>Mode <strong>Server (listen)</strong>, Local Port</td>
+                    <td>Click <strong>Start Listening</strong>; multiple clients may connect. Received data from all clients is merged in the receive area and sends are broadcast to every client. Protocol file transfer can target a single client.</td>
+                </tr>
+                <tr>
+                    <td>UDP</td>
+                    <td>Local IP / Local Port, Remote IP / Remote Port</td>
+                    <td>Binds a local port. The remote IP / port can still be changed while open and takes effect immediately.</td>
+                </tr>
+            </table>
+
+            <ul>
+                <li><strong>Only one channel can be open at a time</strong>: once connected the other tabs are locked so data from different channels never mixes; they unlock on disconnect.</li>
+                <li>The status badge shows Disconnected, connected, listening or disconnecting, together with the serial port name, peer address or client count.</li>
+                <li>For automatic recovery after a dropped link, enable <strong>Auto reconnect</strong> in the <strong>Auto Reply</strong> window (section 9).</li>
+                <li>Closing the main window closes and releases the current channel.</li>
+            </ul>
+
+            <h2 id="en-s3">3. Receive area</h2>
+
+            <table>
+                <tr><th>Toggle</th><th>Effect</th></tr>
+                <tr><td>Paused / Live</td><td>Pausing only stops refreshing the receive box; the reader thread, byte counters and <strong>Save data</strong> keep running. The title shows the buffered character count, flushed in one go on resume.</td></tr>
+                <tr><td>Show sent / Hide sent</td><td>When on, data you send is echoed in the receive box with the <code>[TX nB]</code> or <code>Sent=&gt; </code> prefix.</td></tr>
+                <tr><td>Save data / Don't save</td><td>Writes the receive box to the <code>Data</code> folder next to the program as <code>yyyy-MM-dd_HH-mm-ss.txt</code>, and also stores the raw byte stream as <code>Raw_*.bin</code> (no direction or timestamps; includes polling replies and file-protocol ACKs).</td></tr>
+                <tr><td>Show time / Hide time</td><td>Prefixes every line with a millisecond timestamp.</td></tr>
+                <tr><td>Text view / HEX view</td><td>Text is decoded with the I/O encoding set in About; HEX shows raw bytes.</td></tr>
+            </table>
+
+            <h3>3.1 Display limit and idle framing</h3>
+            <ul>
+                <li><strong>Display limit</strong>: configured in the About window under “Display &amp; Encoding”; choose 100K / 200K / 500K / 1M characters or No limit (default 200K). When exceeded, the oldest whole lines are dropped and a hint appears next to the title. Only the display is affected — counters, saved data and protocol parsing are not.</li>
+                <li><strong>Frame timeout</strong>: choose 20 / 50 / 100 / 200 ms. Received bytes are grouped into one frame after the line stays idle for that long; every frame gets its own line with direction, time and length. Continuous streams are flushed immediately once 64 KB accumulate.</li>
+            </ul>
+
+            <h3>3.2 Find and filter</h3>
+            <ul>
+                <li><kbd>Ctrl</kbd> + <kbd>F</kbd> or <strong>Find</strong> in the context menu opens the find bar; press Enter or click <strong>Find next</strong> to cycle through matches, with the total shown on the right.</li>
+                <li>Turn on <strong>Filter</strong> to show only lines containing the keyword; the list updates as you type. <kbd>Esc</kbd> or <strong>Close</strong> exits the find bar and clears the filter.</li>
+                <li>The context menu also offers <strong>Copy</strong> (<kbd>Ctrl</kbd> + <kbd>C</kbd>) and <strong>Select all</strong> (<kbd>Ctrl</kbd> + <kbd>A</kbd>).</li>
+            </ul>
+            <p>The status bar counts <strong>Sent</strong> / <strong>Received</strong> bytes in real time; <strong>Clear Received</strong> and <strong>Clear Sent</strong> clear only the matching area and counter, never the saved log files.</p>
+
+            <h2 id="en-s4">4. Send area and file transfer</h2>
+
+            <h3>4.1 Single page</h3>
+            <ul>
+                <li><strong>Append CRLF / No CRLF</strong>: appends <code>0D 0A</code> to outgoing data; applies to both single and multiple sends.</li>
+                <li><strong>Text send / HEX send</strong>: applies to the Single page only. HEX input accepts spaces, commas, semicolons, dashes and a <code>0x</code> prefix; odd lengths or invalid characters are reported with the exact byte position.</li>
+                <li><strong>Timed Send</strong>: sends repeatedly at <strong>Interval</strong> (10–3,600,000 ms); click again to stop. Sending while disconnected or with empty content shows a warning.</li>
+            </ul>
+
+            <h3>4.2 Multiple page</h3>
+            <p>Click the <strong>Multiple</strong> tab next to the send title. Each row is an independent payload with its own HEX flag and timed interval; several timers can run at the same time.</p>
+            <figure>
+                <img src="assets/manual/multi-send.png" alt="Multiple send rows with HEX and intervals" loading="lazy" />
+                <figcaption>Figure 2: Multiple page. Three rows: text <code>AT</code>, text <code>AT+GMR</code> and HEX <code>01 03 00 00 00 0A C5 CD</code>, with intervals 1000 / 2000 / 500 ms.</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Add Row</strong>, <strong>Remove Last</strong> and the per-row <strong>Delete</strong> button; at least one row always remains.</li>
+                <li>Row contents and settings are saved automatically and restored on the next launch.</li>
+            </ul>
+
+            <h3>4.3 Send File (raw stream and protocol transfer)</h3>
+            <p>Click <strong>Send File</strong>, pick a file and the send options window appears:</p>
+            <figure class="narrow">
+                <img src="assets/manual/send-file.png" alt="Send File options with protocol transfer" loading="lazy" />
+                <figcaption>Figure 3: Send options. Protocol transfer selected, chunk size 512 bytes, chunk interval 50 ms, ACK timeout 800 ms, up to 3 retries, with the chosen file and its size.</figcaption>
+            </figure>
+
+            <table>
+                <tr><th>Item</th><th>Raw stream</th><th>Protocol transfer</th></tr>
+                <tr><td>Use when</td><td>The peer just consumes bytes, no acknowledgement</td><td>Reliable delivery, the peer can answer with ACK</td></tr>
+                <tr><td>Payload</td><td>Raw binary / HEX text</td><td>Always raw binary</td></tr>
+                <tr><td>Chunk size</td><td>1–65536 bytes</td><td>1–65535 bytes (payload per frame)</td></tr>
+                <tr><td>Chunk interval</td><td>0–60000 ms</td><td>0–60000 ms</td></tr>
+                <tr><td>Retries</td><td>None</td><td>ACK timeout 50–60000 ms, up to 0–20 retransmissions</td></tr>
+                <tr><td>Extras</td><td>HEX text may append CR LF per chunk</td><td>TCP server can target a single client (unicast)</td></tr>
+            </table>
+
+            <h4>Protocol frame format</h4>
+            <table>
+                <tr><th>Field</th><th>Size</th><th>Description</th></tr>
+                <tr><td>Header</td><td>2</td><td>Fixed <code>AA 55</code></td></tr>
+                <tr><td>Type</td><td>1</td><td><code>01</code> data frame, <code>02</code> ACK, <code>03</code> NAK (retransmit request)</td></tr>
+                <tr><td>Sequence</td><td>2</td><td>Little-endian, starts at 0 and increments per frame, wrapping around</td></tr>
+                <tr><td>Payload length</td><td>2</td><td>Little-endian, 0–65535</td></tr>
+                <tr><td>Payload</td><td>n</td><td>File content (raw bytes)</td></tr>
+                <tr><td>CRC16</td><td>2</td><td>Little-endian CRC-16/MODBUS (poly 0xA001, init 0xFFFF, no final XOR) over “type through payload”</td></tr>
+            </table>
+            <p>Example: frame 0 carrying <code>4F 4B</code> (“OK”) is <code>AA 55 01 00 00 02 00 4F 4B 7E 7F</code>; the matching ACK from the peer is <code>AA 55 02 00 00 00 00 5D C0</code>. The sender transmits the next frame only after receiving an ACK with the same sequence number; a timeout or a NAK with the same sequence triggers a retransmission, and exceeding <strong>Max retries</strong> stops with an error.</p>
+            <ul>
+                <li>Frames received during protocol transfer are consumed by the transfer and are not shown in the receive area; normal display resumes afterwards.</li>
+                <li>In TCP server mode choose a <strong>Target client</strong> first: protocol frames go only to that client and only its ACKs are accepted; if it disconnects the transfer stops at once.</li>
+                <li>Disconnects, a server without clients and exceeding the retry limit all stop the transfer immediately; click <strong>Stop</strong> to abort manually.</li>
+                <li>When the transfer finishes and <strong>Show sent</strong> is on, a <code>Sent file=&gt;</code> record appears in the receive area.</li>
+            </ul>
+
+            <h2 id="en-s5">5. Checksum</h2>
+            <p><strong>Checksum</strong> in the status bar opens the checksum window. Pick the type on the left, type the data on the right, and the result updates live in HEX / DEC / OCT / BIN.</p>
+            <figure>
+                <img src="assets/manual/checksum.png" alt="Checksum window with CRC-16/MODBUS result" loading="lazy" />
+                <figcaption>Figure 4: Checksum window. Input <code>01 03 00 00 00 0A</code> with CRC-16/MODBUS selected; result 0xCDC5 (HEX <code>CD C5</code>, DEC 52677).</figcaption>
+            </figure>
+
+            <h3>5.1 Algorithms</h3>
+            <table>
+                <tr><th>Type</th><th>Algorithms</th><th>Notes</th></tr>
+                <tr><td>CheckSum (Sum)</td><td>8-bit sum, 8-bit inverted sum, 8-bit two's complement, 16-bit sum, 16-bit inverted sum</td><td>All bytes added unsigned, truncated to the width</td></tr>
+                <tr><td>BCC (XOR)</td><td>8-bit XOR, 8-bit inverted XOR</td><td>All bytes XORed together</td></tr>
+                <tr><td>CRC</td><td>CRC-8, CRC-8/MAXIM, CRC-16/MODBUS, CRC-16/IBM (ARC), CRC-16/CCITT-FALSE, CRC-16/XMODEM, CRC-16/X25, CRC-16/DNP, CRC-32 (ISO-HDLC)</td><td>The line under the selector shows width, polynomial, init and final XOR of the selected variant</td></tr>
+                <tr><td>LRC</td><td>LRC-8 (Modbus ASCII), LRC-16</td><td>Two's complement of the sum, truncated to the width</td></tr>
+            </table>
+
+            <h3>5.2 A set of results to verify against</h3>
+            <p>For input <code>01 03 00 00 00 0A</code> (6 bytes) the results are:</p>
+            <table>
+                <tr><th>Algorithm</th><th>Result (HEX)</th><th>Notes</th></tr>
+                <tr><td>8-bit sum</td><td><code>0E</code></td><td>0x01 + 0x03 + 0x0A = 0x0E</td></tr>
+                <tr><td>8-bit inverted sum</td><td><code>F1</code></td><td>Bitwise NOT, low 8 bits</td></tr>
+                <tr><td>8-bit two's complement</td><td><code>F2</code></td><td>0x100 − 0x0E</td></tr>
+                <tr><td>16-bit sum</td><td><code>00 0E</code></td><td>High byte first by default</td></tr>
+                <tr><td>16-bit inverted sum</td><td><code>FF F1</code></td><td></td></tr>
+                <tr><td>BCC 8-bit XOR</td><td><code>08</code></td><td>0x01 ^ 0x03 ^ 0x0A</td></tr>
+                <tr><td>Inverted XOR</td><td><code>F7</code></td><td></td></tr>
+                <tr><td>LRC-8</td><td><code>F2</code></td><td>Same as the 8-bit two's complement</td></tr>
+                <tr><td>LRC-16</td><td><code>FF F2</code></td><td></td></tr>
+                <tr><td>CRC-16/MODBUS</td><td><code>CD C5</code></td><td>Value 0xCDC5; appended to a frame low byte first as <code>C5 CD</code></td></tr>
+            </table>
+
+            <h3>5.3 Input, byte order and conversion</h3>
+            <ul>
+                <li><strong>HEX input / Text input</strong>: HEX accepts spaces, commas, semicolons and <code>0x</code>; text is encoded with the I/O encoding from About (UTF-8 / GBK / ASCII).</li>
+                <li><strong>Low byte first</strong>: reorders the HEX result only, handy for pasting at the end of a frame; DEC / OCT / BIN still show the plain value. Single-byte algorithms have no byte order, so the option is disabled.</li>
+                <li><strong>Import</strong> copies the content and text/HEX mode from the main window's Single send box; <strong>Send to Main</strong> puts the current input and mode back into the send box.</li>
+                <li><strong>HEX→BIN</strong> saves the HEX input as a binary file; <strong>BIN→HEX</strong> loads a binary file (up to 256 KB) and fills its HEX into the input.</li>
+                <li>Each result has a <strong>Copy</strong> button, plus <strong>Copy All</strong>.</li>
+            </ul>
+
+            <h2 id="en-s6">6. Modbus tool</h2>
+            <p><strong>Modbus</strong> in the status bar opens the frame builder (left) and parser (right); the bottom-left button opens Modbus master polling.</p>
+            <figure>
+                <img src="assets/manual/modbus-tool.png" alt="Modbus frame builder and parser" loading="lazy" />
+                <figcaption>Figure 5: Modbus tool. The builder generates an RTU request for slave 17, function 03, start address 107, quantity 3; the parser decodes the specification's example response.</figcaption>
+            </figure>
+
+            <h3>6.1 Frame layout</h3>
+            <table>
+                <tr><th>Mode</th><th>Layout</th><th>Check</th></tr>
+                <tr><td>Modbus RTU (CRC16)</td><td>Slave address (1) + PDU (n) + CRC16 (2)</td><td>CRC-16/MODBUS, low byte first</td></tr>
+                <tr><td>Modbus TCP (MBAP)</td><td>Transaction ID (2) + protocol ID 0 (2) + length (2) + unit ID (1) + PDU (n)</td><td>No CRC; the parser checks MBAP length and protocol ID</td></tr>
+            </table>
+
+            <h3>6.2 Function codes and parameters</h3>
+            <table>
+                <tr><th>Code</th><th>Name</th><th>Parameters</th><th>Quantity limits</th></tr>
+                <tr><td>01</td><td>Read Coils</td><td>Start address, quantity</td><td>1–2000</td></tr>
+                <tr><td>02</td><td>Read Discrete Inputs</td><td>Start address, quantity</td><td>1–2000</td></tr>
+                <tr><td>03</td><td>Read Holding Registers</td><td>Start address, quantity</td><td>1–125</td></tr>
+                <tr><td>04</td><td>Read Input Registers</td><td>Start address, quantity</td><td>1–125</td></tr>
+                <tr><td>05</td><td>Write Single Coil</td><td>Address, value (0 off / 1 on)</td><td>Value 0 or 1 only</td></tr>
+                <tr><td>06</td><td>Write Single Register</td><td>Address, value</td><td>0–65535</td></tr>
+                <tr><td>0F</td><td>Write Multiple Coils</td><td>Start address, quantity, write data (HEX)</td><td>1–1968; bytes = ceil(quantity / 8)</td></tr>
+                <tr><td>10</td><td>Write Multiple Registers</td><td>Start address, quantity, write data (HEX)</td><td>1–123; bytes = quantity × 2</td></tr>
+            </table>
+            <p>The form adapts to the function code: read functions show Quantity, 05 / 06 show Value, 0F / 10 show Quantity and Write Data. The byte count of Write Data must match the quantity, otherwise the builder tells you how many bytes it expects.</p>
+
+            <h3>6.3 Two examples to verify</h3>
+            <p><strong>Request</strong>: slave 17 (0x11), function 03, start address 107 (0x006B), quantity 3 (0x0003). The generated RTU frame is:</p>
+            <pre><code>11 03 00 6B 00 03 76 87</code></pre>
+            <p><strong>Response</strong>: slave 17 returns three registers:</p>
+            <pre><code>11 03 06 AE 41 56 52 43 40 49 AD</code></pre>
+            <p>The parser reports: slave address=17, <code>CRC check passed</code>, function 0x03 (Read Holding Registers), byte count=6, and lists <code>0xAE41=44609</code>, <code>0x5652=22098</code>, <code>0x4340=17216</code>. Both frames are the example from the Modbus Application Protocol Specification. The same request in TCP mode becomes <code>00 01 00 00 00 06 11 03 00 6B 00 03</code> (no CRC).</p>
+
+            <h3>6.4 Exception responses</h3>
+            <p>When the highest bit of the function code is set (for example 0x83) the frame is parsed as an exception response:</p>
+            <table>
+                <tr><th>Code</th><th>Meaning</th><th>Typical cause</th></tr>
+                <tr><td>01</td><td>Illegal function</td><td>The slave does not support the function code</td></tr>
+                <tr><td>02</td><td>Illegal data address</td><td>Start address + quantity exceeds the slave's address space</td></tr>
+                <tr><td>03</td><td>Illegal data value</td><td>Invalid quantity or write-data length</td></tr>
+                <tr><td>04</td><td>Slave device failure</td><td>Internal slave error</td></tr>
+                <tr><td>05</td><td>Acknowledge (processing)</td><td>The slave accepted a long-running request</td></tr>
+                <tr><td>06</td><td>Slave device busy</td><td>The slave is busy with another task</td></tr>
+                <tr><td>08</td><td>Memory parity error</td><td>Slave memory problem</td></tr>
+                <tr><td>0A</td><td>Gateway path unavailable</td><td>Gateway not configured for the target</td></tr>
+                <tr><td>0B</td><td>Gateway target failed to respond</td><td>Target device offline</td></tr>
+            </table>
+            <p>The builder also reports the frame size, e.g. “8 bytes (slave address + PDU + CRC16)”. <strong>Copy Frame</strong> copies it; <strong>Send to Main</strong> puts it into the main send box and switches to HEX send.</p>
+
+            <h2 id="en-s7">7. Modbus master polling</h2>
+            <p>Click <strong>Modbus Master Polling</strong> at the bottom left of the Modbus window to poll slaves from a table.</p>
+            <figure>
+                <img src="assets/manual/modbus-polling.png" alt="Modbus master polling with three poll items" loading="lazy" />
+                <figcaption>Figure 6: Master polling. Three rows: two holding registers as uint16, one input register pair as float32 and eight coils; each shows OK with the response time.</figcaption>
+            </figure>
+
+            <table>
+                <tr><th>Area</th><th>Field</th><th>Description</th></tr>
+                <tr><td>Toolbar</td><td>Interval / Timeout / Retries</td><td>Round interval 100–60000 ms; response timeout 50–10000 ms; retries on timeout or invalid response 0–10</td></tr>
+                <tr><td>Poll item</td><td>On / Slave / Function / Start / Qty</td><td>Slave 1–247; read functions 01 / 02 / 03 / 04 only; quantity limits as in section 6</td></tr>
+                <tr><td>Poll item</td><td>Data type / Word order</td><td>uint16 / int16 / uint32 / int32 / float32; 32-bit types need an even register count; word order Big-endian or Word-swapped</td></tr>
+                <tr><td>Result</td><td>Status / Value</td><td>OK n ms on success; otherwise Timeout, Invalid response or Device exception: code; Value is decoded with the chosen data type and word order</td></tr>
+            </table>
+
+            <ul>
+                <li><strong>The frame format follows the connection</strong>: serial and UDP use Modbus RTU (with CRC16), TCP client and server use Modbus TCP (MBAP). If polling always times out over a network socket, verify the real frame format with the tool from section 6 first.</li>
+                <li><strong>TCP server</strong> requires selecting a <strong>Target client</strong> at the top; requests go only to that client and only its replies are parsed, while data from other clients is still displayed.</li>
+                <li><strong>Receive takeover</strong>: while polling runs, replies are consumed by the poller and not shown in the main receive area; display resumes when polling stops or the window closes. Polling and protocol file transfer are mutually exclusive; polling stops automatically when the connection drops.</li>
+                <li><strong>Single write</strong>: choose 05 (coil, 0 / 1) or 06 (register), fill in address and value and click <strong>Write</strong>; it is disabled while polling runs. The result reports success, timeout, device exception or invalid response.</li>
+                <li>Echoes, noise or stale replies are discarded byte by byte and the parser resynchronises, so polling never gets stuck.</li>
+                <li>Poll items and interval / timeout / retries are stored in the configuration and restored next time.</li>
+            </ul>
+
+            <h2 id="en-s8">8. Custom protocols</h2>
+            <p><strong>Custom Protocol</strong> in the status bar slices incoming bytes with a frame layout you define, checks them and converts them into named fields. It is the core feature for private binary and text protocols.</p>
+
+            <h3>8.1 Window, master switch and protocol list</h3>
+            <figure>
+                <img src="assets/manual/custom-protocol.png" alt="Custom protocol window with two parsed protocols" loading="lazy" />
+                <figcaption>Figure 7: Custom protocol window. Two protocols (one byte protocol, one text protocol) on the left; the right side shows raw frames (Raw =&gt;) next to parsed results, with byte, frame and error counters at the bottom.</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Master: On / Off</strong>: while on, the main window forwards received data to this window for parsing; while off nothing is forwarded. Closing the window also stops forwarding.</li>
+                <li><strong>Enable</strong>: each protocol has its own checkbox. New protocols start disabled and must be ticked to take part in parsing; more protocols mean slower parsing.</li>
+                <li>Per-row buttons: <strong>Edit</strong>, <strong>Generate</strong> (data generator), <strong>Curve</strong> (only when curve was enabled in the editor) and <strong>Delete</strong> (asks for confirmation).</li>
+                <li><strong>Import / Export</strong>: move protocol definitions between CIF files. Import asks before overwriting and reloads the parsers; export saves the current definitions first.</li>
+                <li><strong>Show raw</strong>, <strong>Save raw</strong> and <strong>Save parsed</strong>: saved files live in the <code>Data</code> folder next to the program and are named <code>Data_&lt;date&gt;_&lt;time&gt;_原始.txt</code> (raw) and <code>Data_&lt;date&gt;_&lt;time&gt;_解析.txt</code> (parsed).</li>
+                <li>The status line counts received bytes, parsed frames and error frames.</li>
+            </ul>
+
+            <h3>8.2 Byte format</h3>
+            <p>Byte frames are laid out as <strong>header + optional length field + data area + optional checksum + optional tail</strong>; every structural value is entered as HEX.</p>
+            <figure>
+                <img src="assets/manual/protocol-editor.png" alt="Custom protocol editor for a byte protocol" loading="lazy" />
+                <figcaption>Figure 8: Byte protocol editor. Header <code>11 03</code>, length mode “From Length Field” (1 byte, big-endian, adjust 0), three fields read at data offsets 0 / 2 / 4; checksum and curve options sit further down in the same window.</figcaption>
+            </figure>
+
+            <h4>Frame layout and length</h4>
+            <table>
+                <tr><th>Setting</th><th>Meaning</th></tr>
+                <tr><td>Header / Tail</td><td>Frame header / tail as HEX, may be empty. An empty header slices the stream positionally and is error-prone; set at least a header.</td></tr>
+                <tr><td>Length mode: Fixed</td><td>The fixed length is the <strong>total frame size</strong> in bytes (header + checksum + tail included); data area = frame − header − checksum − tail. 0 means the tail terminates the frame.</td></tr>
+                <tr><td>Length mode: From Length Field</td><td>Reads a length field inside the frame: <strong>Field Offset</strong> is its offset from the end of the header (0 = right after the header), <strong>Field Size</strong> is 1–4 bytes (big- or little-endian), and <strong>Length Adjust</strong> is a correction: data length = length value + adjust. If the length value includes the 2-byte checksum, use −2.</td></tr>
+                <tr><td>Field Offset (base)</td><td>Where field offsets in the list start: <em>Relative to data area</em> (default) or <em>Relative to whole frame</em> (byte 0 is the first header byte).</td></tr>
+            </table>
+            <div class="warn">
+                <strong>Do not place fields over the frame structure</strong>
+                With “relative to whole frame”, fields must not overlap the header, length field, checksum or tail; the generator rejects this with “Field … overlaps the header / length field / checksum / tail”.
+            </div>
+
+            <h4>Checksum</h4>
+            <ul>
+                <li>Algorithms: 8-bit sum (Sum8), 8-bit XOR (Xor8 / BCC), CRC-8 (0x07), 16-bit sum (Sum16), CRC-16/MODBUS, CRC-16/CCITT-FALSE and CRC-32.</li>
+                <li><strong>Include header in checksum</strong> and <strong>Checksum Byte Order</strong>; Modbus-style protocols usually send the checksum low byte first.</li>
+                <li>The checksum sits after the data area and before the tail. A mismatch is reported as “Checksum failed …: computed 0x…, frame 0x…” when parsing.</li>
+            </ul>
+
+            <h4>Field types</h4>
+            <table>
+                <tr><th>Type</th><th>Size</th><th>Conversion</th></tr>
+                <tr><td><code>uint8</code> / <code>int8</code></td><td>1</td><td>Unsigned / signed byte</td></tr>
+                <tr><td><code>uint16</code> / <code>int16</code></td><td>2</td><td>Read using the field's big- / little-endian setting</td></tr>
+                <tr><td><code>uint32</code> / <code>int32</code> / <code>float32</code></td><td>4</td><td>Integer or IEEE-754 single precision</td></tr>
+                <tr><td><code>float64</code></td><td>8</td><td>Double precision</td></tr>
+                <tr><td><code>ascii</code></td><td>Length bytes</td><td>UTF-8, trailing <code>00</code> bytes removed</td></tr>
+                <tr><td><code>hex</code></td><td>Length bytes</td><td>Shown as HEX</td></tr>
+            </table>
+            <p>Numeric offsets and lengths are limited to 0–65535; ascii / hex fields need a Length; field names are used for display and curves and duplicates get a numeric suffix automatically.</p>
+
+            <h4>Complete example: Modbus RTU reply</h4>
+            <p>Parsing the response from section 6 as a custom protocol:</p>
+            <table>
+                <tr><th>Setting</th><th>Value</th></tr>
+                <tr><td>Data Format</td><td>Bytes (HEX)</td></tr>
+                <tr><td>Header / Tail</td><td><code>11 03</code> / empty</td></tr>
+                <tr><td>Length mode</td><td>From Length Field: Offset 0, Size 1, Big-endian, Adjust 0</td></tr>
+                <tr><td>Checksum</td><td>CRC-16/MODBUS, Include header = yes, Little-endian</td></tr>
+                <tr><td>Fields</td><td>Temperature x100 (uint16 @0), Humidity x100 (uint16 @2), Pressure x10 (uint16 @4), offsets relative to the data area</td></tr>
+            </table>
+            <p>When the device reports 28.40 °C, 41.20 %RH and 1013.2 hPa, the data area is <code>0B 18 10 18 27 94</code> and the full frame is:</p>
+            <pre><code>11 03 06 0B 18 10 18 27 94 53 54</code></pre>
+            <p>Parsed output:</p>
+            <pre><code>21:05:11.111 Raw =&gt; 11 03 06 0B 18 10 18 27 94 53 54
+21:05:11.111 [Modbus RTU Reply] Temperature x100=2840  Humidity x100=4120  Pressure x10=10132</code></pre>
+            <p>Field values are not scaled: apply factors such as 0.01 yourself, or name the fields after the raw register value (as <code>Temperature x100</code> does here).</p>
+
+            <h3>8.3 Text format</h3>
+            <p>Text protocols suit <code>KEY:VALUE</code>, CSV or NMEA lines. Header and tail are plain text and support <code>\r</code>, <code>\n</code> and <code>\t</code> escapes; without a tail, frames are split at line breaks.</p>
+            <table>
+                <tr><th>Setting</th><th>Description</th></tr>
+                <tr><td>Separators</td><td>Default <code>,;|\t</code> (comma, semicolon, pipe, tab). A space in the list splits on spaces: runs collapse and leading / trailing spaces produce no empty items.</td></tr>
+                <tr><td>Field Offset (text)</td><td>The split-item index, starting at 0 (the third item is 2).</td></tr>
+                <tr><td>Field key</td><td>Optional, e.g. <code>temp:</code>. With a key the value is taken by keyword (skipping <code>:</code>, <code>=</code> and spaces) instead of by index; a protocol must use keys for all fields or indices for all fields, mixing is rejected when generating.</td></tr>
+                <tr><td>Text checksum</td><td>When enabled, the hex checksum is separated by <code>*</code> before the tail (zero padded). By default it covers the data area before <code>*</code>; tick “include header” to cover the header as well.</td></tr>
+            </table>
+
+            <h4>Example 1: CSV line</h4>
+            <p>Protocol: Header <code>WX,</code>, empty tail, Separators <code>,</code>; fields Station (ascii, index 0), Temperature (float32, index 1), Humidity (float32, index 2), Pressure (float32, index 3). The device reports:</p>
+            <pre><code>WX,ST01,23.5,41.2,1013.2</code></pre>
+            <p>Parsed as <code>[Weather Line] Station=ST01  Temperature=23.5  Humidity=41.2  Pressure=1013.2</code>.</p>
+
+            <h4>Example 2: text frame with Sum8</h4>
+            <p>With the same protocol, enable the checksum, choose Sum8 and leave the header out. The sum of the data area <code>ST01,23.5,41.2,1013.2</code> is <code>0x3E</code>, so the complete frame is:</p>
+            <pre><code>WX,ST01,23.5,41.2,1013.2*3E</code></pre>
+            <p>With “include header” the range becomes <code>WX,ST01,23.5,41.2,1013.2</code> with sum <code>0x19</code>, so the trailer would be <code>*19</code>. NMEA's <code>*47</code> works the same way (XOR checksum that excludes <code>$</code>): use <code>$GPGGA,</code> as the header, leave “include header” off and select Xor8 — the XOR of the data area before <code>*</code> is exactly <code>47</code>.</p>
+
+            <h3>8.4 Common parse errors</h3>
+            <table>
+                <tr><th>Message</th><th>Cause</th><th>Fix</th></tr>
+                <tr><td>Header is not valid HEX / Tail is not valid HEX</td><td>A byte protocol header / tail contains non-hex characters</td><td>Use a form like <code>AA 55</code>; spaces and <code>0x</code> are allowed</td></tr>
+                <tr><td>Length field position … exceeds the … limit</td><td>The length field offset is too large</td><td>Remember the offset is measured from the end of the header</td></tr>
+                <tr><td>Abnormal length value (raw …, adjusted …)</td><td>An implausible length was read, usually a false header match</td><td>Check the header is unique and no leading byte is missing</td></tr>
+                <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>Wrong range or algorithm</td><td>Check include-header, byte order and the algorithm variant</td></tr>
+                <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>Offset + length exceed the data area</td><td>Adjust the offset or the length mode</td></tr>
+                <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>Text index beyond the available items</td><td>Check the separators and indices</td></tr>
+                <tr><td>No *XX checksum found before the tail</td><td>A text protocol expects a checksum but there is no <code>*</code></td><td>Add <code>*checksum</code> or disable the checksum</td></tr>
+                <tr><td>Receive buffer overflow; the oldest data was dropped</td><td>The header was never found and the buffer filled up</td><td>Check header / tail / length settings</td></tr>
+            </table>
+            <p>Failed frames also show the raw bytes: <code>time [protocol] parse error: reason; raw: bytes</code>, which makes comparing against the device manual easy.</p>
+
+            <h3>8.5 Data generator</h3>
+            <p><strong>Generate</strong> in the protocol list opens the generator; fill in the field values and the frame is rebuilt live.</p>
+            <figure class="narrow">
+                <img src="assets/manual/data-generator.png" alt="Protocol data generator with generated frame" loading="lazy" />
+                <figcaption>Figure 9: Data generator. Temperature increments by step, humidity is random within its range, and the 11-byte frame is rebuilt at the bottom; send it directly, on a timer, or hand it to the main send box.</figcaption>
+            </figure>
+            <ul>
+                <li><strong>Mode</strong>: Manual, Random (Min / Max) or Increment (Step, wrapping within Min / Max). Random and Increment update after each successful send, so timed sending drives live curves.</li>
+                <li>Header, length field, checksum and tail are filled in from the protocol; a text protocol without a tail appends a newline so the frame can be read back.</li>
+                <li><strong>Send to Main</strong> puts the generated frame into the main send box; while a generated frame stays there, single sends do not append CRLF; editing the content restores the normal behaviour.</li>
+                <li><strong>Timed Send</strong> sends continuously at the interval and <strong>Send</strong> sends once, both over the main window's current connection.</li>
+                <li>Field values, modes, steps and ranges are stored in <code>CustomProtocols.cif</code> and restored next time. If the next frame cannot be built, the previous valid value is kept and timed sending continues with a hint in the status line.</li>
+            </ul>
+
+            <h3>8.6 Curve</h3>
+            <p>Tick <strong>Curve</strong> in the protocol editor and tick the numeric fields you want to plot; only then is the row's <strong>Curve</strong> button enabled. The X axis is the receive time; you can toggle individual series, use <strong>Clear Data</strong>, zoom with the wheel and drag to pan; colours follow the app theme.</p>
+            <figure>
+                <img src="assets/manual/protocol-curve.png" alt="Protocol curve window with two series" loading="lazy" />
+                <figcaption>Figure 10: Protocol curve. Temperature and humidity come from two fields of the same byte protocol; the bottom line shows the series and point counts.</figcaption>
+            </figure>
+
+            <h3>8.7 Saving and import / export</h3>
+            <ul>
+                <li>With <strong>Save raw</strong> / <strong>Save parsed</strong> on, everything shown in the parsed output is written to the <code>Data</code> folder for later analysis in scripts or Excel.</li>
+                <li>Protocol definitions are stored in <code>Config/CustomProtocols.cif</code> next to <code>AppConfig.cif</code> and loaded automatically at startup.</li>
+                <li>To hand protocols to a colleague, use <strong>Export</strong> to write a CIF file; they import it with <strong>Import</strong> — no need to rebuild fields by hand.</li>
+            </ul>
+
+            <h2 id="en-s9">9. Auto reply and triggers</h2>
+            <p>The <strong>Auto Reply</strong> window in the status bar does three things: reply automatically when data matches, resend when no response arrives in time, and reconnect after a disconnect. <strong>Scripting</strong> at the top right opens the expression script window (section 10).</p>
+            <figure>
+                <img src="assets/manual/auto-reply.png" alt="Auto reply window with reply and resend rules" loading="lazy" />
+                <figcaption>Figure 11: Auto Reply window. Three reply rules (AT+CSQ, PING and a Modbus read request) and one resend rule; the status line shows “Auto-replied with 4 bytes”.</figcaption>
+            </figure>
+
+            <h3>9.1 Reply rules</h3>
+            <table>
+                <tr><th>Column</th><th>Description</th></tr>
+                <tr><td>On</td><td>Whether the row is active</td></tr>
+                <tr><td>Match / Pattern</td><td>Match type <strong>Text</strong> (characters in the I/O encoding) or <strong>HEX</strong> (bytes), plus the pattern. Matching is “contains”: text is case-sensitive, HEX searches a contiguous byte sequence, and an empty pattern never matches</td></tr>
+                <tr><td>Reply as / Reply</td><td>Reply type and content, also Text or HEX; HEX accepts spaces and a <code>0x</code> prefix</td></tr>
+                <tr><td>Delay</td><td>Milliseconds to wait before replying; 0 sends immediately (0–60000)</td></tr>
+                <tr><td>Cooldown</td><td>Minimum time between two triggers of the same rule (0–3,600,000 ms)</td></tr>
+            </table>
+
+            <p>The three rules in the figure:</p>
+            <table>
+                <tr><th>Match</th><th>Reply</th><th>Explanation</th></tr>
+                <tr>
+                    <td>Text <code>AT+CSQ</code></td>
+                    <td>HEX <code>2B 43 53 51 3A 20 32 32 2C 39 39 0D 0A 0D 0A 4F 4B 0D 0A</code></td>
+                    <td>Emulates a SIM800 reply: <code>+CSQ: 22,99\r\n\r\nOK\r\n</code>, 19 bytes. When text needs CR LF, writing <code>0D 0A</code> in HEX is the clearest way</td>
+                </tr>
+                <tr>
+                    <td>Text <code>PING</code></td>
+                    <td>Text <code>PONG</code></td>
+                    <td>The simplest text heartbeat reply</td>
+                </tr>
+                <tr>
+                    <td>HEX <code>01 03 00 00 00 02</code></td>
+                    <td>HEX <code>01 03 04 12 34 56 78 81 07</code></td>
+                    <td>Emulates a Modbus slave: when a “read two holding registers” request arrives (the CRC need not be in the pattern), it answers after 20 ms with two registers <code>0x1234</code> / <code>0x5678</code> and a valid CRC16 <code>81 07</code></td>
+                </tr>
+            </table>
+            <div class="note">
+                <strong>Matching and rate limit</strong>
+                Text matching is case-sensitive and requires the text to decode in the current encoding; HEX matching is a byte substring search, so a few leading bytes of the request are enough. The window sends at most 50 frames per second; excess triggers are skipped with “Sending too frequently; skipped”.
+            </div>
+
+            <h3>9.2 Resend rules</h3>
+            <table>
+                <tr><th>Column</th><th>Description</th></tr>
+                <tr><td>Send as / Send</td><td>What to send and how (Text / HEX)</td></tr>
+                <tr><td>Expect / Expect data</td><td>Expected reply type: <strong>None (any data)</strong> treats any received data as the response, or Text / HEX matched as “contains”</td></tr>
+                <tr><td>Interval</td><td>Time between rounds (100–3,600,000 ms)</td></tr>
+                <tr><td>Timeout</td><td>How long to wait for the reply (50–60000 ms)</td></tr>
+                <tr><td>Retries</td><td>Resend attempts after a timeout (0–10); when exhausted the rule waits for the next round</td></tr>
+                <tr><td>Status</td><td>Live state: Sent; waiting for response, Response received, Resend 1/2, No response; waiting for the next cycle, Sending too frequently; skipped</td></tr>
+            </table>
+            <p>The rule in the figure sends the text <code>AT</code> every 3000 ms, resends up to 2 times if <code>OK</code> is not seen within 600 ms, and starts the next wait after a response. Its On box is unticked, so it only shows the configuration.</p>
+
+            <h3>9.3 Auto reconnect</h3>
+            <ul>
+                <li><strong>Reconnect interval</strong>: 500–60000 ms; <strong>Max attempts</strong>: 0–100, where 0 means unlimited (shown as “Unlimited”).</li>
+                <li>When a TCP client peer disconnects or the channel fails, the app reconnects silently; the status line reports progress and result (Connection lost; reconnecting…, Reconnect attempt n failed, Reconnected, Reconnect failed; stopped).</li>
+                <li>Manually opening or closing a connection cancels auto reconnect; if an attempt is in progress, a manual open waits for it to finish so the channel is never double-occupied.</li>
+                <li>Unlike reply and resend rules, auto reconnect keeps working for the current and the next connection. Reply and resend rules stop when the window closes (their settings remain).</li>
+            </ul>
+
+            <h3>9.4 Receive probe and polling takeover</h3>
+            <ul>
+                <li>Reply, resend and script rules observe incoming data through a read-only probe that does not affect the receive area.</li>
+                <li>While Modbus master polling runs, replies are consumed by the poller and the probe sees nothing; the window shows “Polling takeover: reply / resend rules paused” and resumes automatically when polling stops.</li>
+                <li>Rules and both master switches are stored in <code>AppConfig.cif</code> and restored next time.</li>
+            </ul>
+
+            <h2 id="en-s10">10. Expression scripts</h2>
+            <p>Click <strong>Scripting</strong> at the top right of the Auto Reply window: when data matches, the script runs line by line and can compute checksums, log and send.</p>
+            <figure>
+                <img src="assets/manual/scripting.png" alt="Scripting window with rule, script and output" loading="lazy" />
+                <figcaption>Figure 12: Scripting window. An empty pattern triggers on any received data; the script computes a CRC16, sends a Modbus request and counts triggers; the output panel shows two runs.</figcaption>
+            </figure>
+
+            <h3>10.1 Triggering and execution</h3>
+            <ul>
+                <li>Each rule has: enabled, trigger type (Text / HEX), Pattern (empty = any data), Cooldown (minimum interval between triggers of the same rule, ms) and the script text.</li>
+                <li>Scripts run line by line, one statement per line; <code>#</code> starts a comment. The result appears under the rule (<code>Done: sent 1 time(s)</code>) or as <code>Script error: Line n: reason</code>.</li>
+                <li>The output panel records <code>log</code> lines with time and rule number, keeps the last 400 lines and has a <strong>Clear</strong> button.</li>
+                <li>Closing the script window (or the Auto Reply window) stops scripts but keeps the configuration; scripts pause while polling takes over.</li>
+            </ul>
+
+            <h3>10.2 Variables and statements</h3>
+            <table>
+                <tr><th>Variable</th><th>Meaning</th></tr>
+                <tr><td><code>rx</code></td><td>Text of the trigger block (decoded with the current I/O encoding)</td></tr>
+                <tr><td><code>rxhex</code></td><td>HEX string of the trigger block, e.g. <code>AA 55 01</code></td></tr>
+                <tr><td><code>rxlen</code></td><td>Byte count of the trigger block</td></tr>
+                <tr><td><code>n</code></td><td>How many times this rule has fired (starts at 1)</td></tr>
+                <tr><td><code>t</code></td><td>Milliseconds since the window opened</td></tr>
+            </table>
+            <table>
+                <tr><th>Statement</th><th>Description</th></tr>
+                <tr><td><code>let name = expression</code> / <code>set name = expression</code></td><td>Assignment; names start with a letter or underscore and contain only letters, digits and underscores</td></tr>
+                <tr><td><code>send expression</code></td><td>Send text using the current I/O encoding</td></tr>
+                <tr><td><code>sendhex expression</code></td><td>Send the result as a HEX string (spaces, commas, dashes and <code>0x</code> accepted)</td></tr>
+                <tr><td><code>log expression</code></td><td>Write to the output panel</td></tr>
+                <tr><td><code>if condition : action</code></td><td>Runs the action when the condition is true; the action is <code>send</code>, <code>sendhex</code> or <code>log</code></td></tr>
+                <tr><td><code>stop</code></td><td>Ends the current run immediately</td></tr>
+            </table>
+
+            <h3>10.3 Expressions and built-in functions</h3>
+            <ul>
+                <li>Literals: numbers (including <code>0x1F</code> hex) and strings in single or double quotes with <code>\n</code> <code>\r</code> <code>\t</code> <code>\\</code> <code>\"</code> <code>\'</code> <code>\xNN</code> escapes.</li>
+                <li>Operators: <code>+ - * / %</code>, comparisons <code>== != &lt; &lt;= &gt; &gt;=</code>, logic <code>&amp;&amp; || !</code>, ternary <code>? :</code> and parentheses. <code>+</code> concatenates when either side is a string; <code>==</code> compares as text when either side is a string and numerically otherwise; other operators work on numbers.</li>
+                <li>Truthiness: non-empty string or non-zero number.</li>
+            </ul>
+            <table>
+                <tr><th>Function</th><th>Arguments</th><th>Returns</th></tr>
+                <tr><td><code>len(x)</code></td><td>text or number</td><td>Byte length of the text in the current encoding (or the text length of a number)</td></tr>
+                <tr><td><code>hex(x)</code></td><td>text</td><td>Uppercase HEX string of the encoded bytes (e.g. <code>41 42</code>), up to 30000 bytes</td></tr>
+                <tr><td><code>unhex(x)</code></td><td>HEX string</td><td>Text decoded with the current encoding; invalid HEX raises an error</td></tr>
+                <tr><td><code>sub(s, start, len)</code></td><td>text, start, length</td><td>Character substring, clamped to bounds</td></tr>
+                <tr><td><code>subhex(h, start, n)</code></td><td>HEX, start index, count</td><td>n bytes from the split list joined by spaces and uppercased</td></tr>
+                <tr><td><code>upper(s)</code> / <code>lower(s)</code> / <code>trim(s)</code></td><td>text</td><td>Upper case / lower case / trim whitespace</td></tr>
+                <tr><td><code>num(x)</code></td><td>text</td><td>Parses <code>0x</code> hex or decimal, returns 0 when unparsable</td></tr>
+                <tr><td><code>str(x)</code></td><td>any</td><td>Converts to text</td></tr>
+                <tr><td><code>rep(s, n)</code></td><td>text, count</td><td>Repeats n times (n clamped to 0–1000, result at most 100000 chars)</td></tr>
+                <tr><td><code>crc16(hex)</code></td><td>HEX string</td><td>CRC-16/MODBUS as uppercase HEX, low byte first, e.g. <code>C5 CD</code></td></tr>
+                <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX string</td><td>Single-byte XOR / sum as two uppercase HEX digits</td></tr>
+                <tr><td><code>rand(a, b)</code></td><td>integers a, b</td><td>Random integer in [a, b]</td></tr>
+                <tr><td><code>now()</code></td><td>none</td><td>Current Unix time in milliseconds</td></tr>
+                <tr><td><code>getv(key)</code></td><td>key</td><td>Reads a state value kept across triggers, default 0</td></tr>
+                <tr><td><code>setv(key, value)</code></td><td>key, value</td><td>Stores a state value and returns it; memory only, reset on close, up to 256 keys</td></tr>
+            </table>
+
+            <div class="note">
+                <strong>Limits</strong>
+                No loops. At most 300 lines per run, 32 sends per run, 8000 characters per expression, 64 nested parentheses levels and 100000 characters of text; the whole window sends at most 50 frames per second. Without a connection <code>send</code> / <code>sendhex</code> raise an error and stop the run.
+            </div>
+
+            <h3>10.4 Examples</h3>
+            <h4>Example 1: compute a CRC and send (same as the screenshot)</h4>
+            <pre><code># reply to a Modbus read with CRC16 and count triggers
+let body = "01 03 00 00 00 0A"
+let c = crc16(body)
+log "crc16=" + c
+sendhex body + " " + c
+let n = setv("cnt", getv("cnt") + 1)
+log "trigger=" + str(n) + " rx=" + trim(rx)</code></pre>
+            <p>Line 2–3 put the request into <code>body</code> and compute the CRC into <code>c</code> (<code>C5 CD</code>); line 4 logs it; line 5 sends <code>01 03 00 00 00 0A C5 CD</code>; lines 6–7 keep a counter and log the trigger number and received text. The output panel shows <code>crc16=C5 CD</code>, <code>trigger=1 rx=PING</code> and so on.</p>
+
+            <h4>Example 2: branch on content</h4>
+            <pre><code>if rx == "PING" : send "PONG"
+if sub(rx, 0, 5) == "AT+CG" : sendhex "0D 0A 4F 4B 0D 0A"
+log "len=" + str(rxlen) + " hex=" + subhex(rxhex, 0, 4)</code></pre>
+            <p>The first line answers <code>PING</code> with <code>PONG</code>; the second matches a prefix and replies <code>\r\nOK\r\n</code>; the third logs the byte count and the first four bytes.</p>
+
+            <h4>Example 3: random data with a timer</h4>
+            <pre><code>let v = rand(2000, 3000)
+let h = str(v)
+sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
+            <p>Each trigger picks a random number, converts it to text, encodes it with <code>hex()</code> and embeds it in a custom frame. Note that <code>crc16</code>, <code>xor</code> and <code>sum</code> only accept HEX strings, so they can be applied directly to the assembled hex string.</p>
+
+            <h2 id="en-s11">11. Data replay</h2>
+            <p><strong>Data Replay</strong> at the top right of the Custom Protocol window replays logs saved in the <code>Data</code> folder at their original timing, for offline reproduction — or sends the replayed frames over the current connection to simulate a device.</p>
+            <figure>
+                <img src="assets/manual/data-replay.png" alt="Data replay window with parsed frames" loading="lazy" />
+                <figcaption>Figure 13: Data Replay window. The log parsed into 25 frames (RX 20 / TX 5), 260 bytes over 5.76 s; expanding “Frame preview” lists the offset and length of the first 200 frames.</figcaption>
+            </figure>
+
+            <h3>11.1 Where the logs come from and how they are parsed</h3>
+            <ul>
+                <li>Logs are the <code>yyyy-MM-dd_HH-mm-ss.txt</code> files written by <strong>Save data</strong>; every line starts with a millisecond timestamp. Prefixes written by the Chinese, Traditional Chinese and English UIs are all recognised (<code>Sent=&gt;</code>, <code>[RX nB]</code>, <code>[TX nB]</code>, <code>=&gt;</code> and so on).</li>
+                <li>HEX records restore exact bytes; text records are re-encoded with the current I/O encoding; multi-line text records are merged; file-send summaries (<code>Sent file=&gt;</code>) and lines without a timestamp are skipped.</li>
+                <li>Relative time starts at the first valid record; if a timestamp goes backwards the previous offset is kept so order is preserved.</li>
+            </ul>
+
+            <h3>11.2 Options</h3>
+            <table>
+                <tr><th>Option</th><th>Values</th><th>Description</th></tr>
+                <tr><td>Direction</td><td>RX only / TX only / All</td><td>Replay received frames, sent frames or both</td></tr>
+                <tr><td>Decode as</td><td>Auto / Text / HEX</td><td>Auto treats content as HEX only when it matches the hex format exactly, otherwise as text</td></tr>
+                <tr><td>Speed</td><td>0.5x / 1x / 2x / 5x / 10x</td><td>Scales the time gaps</td></tr>
+                <tr><td>Target</td><td>Protocol window / Current connection</td><td>Feed the custom protocol window offline (window open and master switch on) or send over the current connection (main window connected)</td></tr>
+            </table>
+
+            <h3>11.3 Progress, preview and limits</h3>
+            <ul>
+                <li>After parsing the summary shows frame count (RX / TX), total bytes, duration, skipped lines and failed lines; expand <strong>Frame preview (first 200)</strong> to inspect offset, direction and length.</li>
+                <li><strong>Pause</strong>, <strong>Resume</strong> and <strong>Stop</strong> control playback; the progress bar and status update live, and completion reports the number of replayed frames.</li>
+                <li>Starting replays re-parses the current file; a missing, locked or empty path stops immediately and never falls back to the previous file. Changing the file or re-parsing is disabled during playback.</li>
+                <li>At most 200000 frames are loaded per run; the summary notes when only the first 200000 are kept. Closing the window stops sending immediately.</li>
+                <li>File path, direction, decode mode, speed and target are stored in <code>AppConfig.cif</code>; next time the window opens it restores and re-parses automatically.</li>
+            </ul>
+
+            <h2 id="en-s12">12. Appearance, settings and command line</h2>
+            <figure class="narrow">
+                <img src="assets/manual/settings-about.png" alt="About window with language, display and encoding settings" loading="lazy" />
+                <figcaption>Figure 14: About window. Switch the interface language, set the receive display limit / frame timeout / I/O encoding, and export or import the configuration.</figcaption>
+            </figure>
+
+            <h3>12.1 Language and colour scheme</h3>
+            <ul>
+                <li><strong>Interface language</strong>: Simplified Chinese, Traditional Chinese or English. All open windows refresh immediately and the choice is saved. On first launch without a saved language the system locale decides (Simplified for Chinese regions, Traditional for Hong Kong / Macao / Taiwan, English otherwise).</li>
+                <li><strong>Colour scheme</strong>: the selector at the right of the status bar offers six themes — Light, Dark, Ocean, Forest, Violet and Colorful — applied immediately and saved automatically.</li>
+            </ul>
+
+            <h3>12.2 Display and encoding</h3>
+            <ul>
+                <li><strong>Display limit</strong>: maximum characters kept in the receive box (100K / 200K / 500K / 1M / No limit, default 200K); counters, saved logs and protocol parsing are not affected.</li>
+                <li><strong>Frame timeout</strong>: idle framing timeout (Off / 20 / 50 / 100 / 200 ms); each frame is shown on its own line with direction, time and length.</li>
+                <li><strong>I/O encoding</strong>: UTF-8 / GBK / ASCII, shared by serial, TCP and UDP text I/O and by the checksum window's text input. GBK suits most Chinese device payloads; ASCII covers 7-bit characters only. Text is decoded as a stream, so multi-byte characters split across reads never break.</li>
+            </ul>
+
+            <h3>12.3 Settings storage, import and export</h3>
+            <ul>
+                <li>All parameters and inputs are saved about 500 ms after you stop typing into <code>Config/AppConfig.cif</code> and restored on the next launch: serial / TCP / UDP parameters, display and send options, single and multiple send content, intervals, poll items, auto reply / resend / reconnect, replay options, script rules, file-send options, colour scheme and the active tab.</li>
+                <li>Protocol definitions live in <code>CustomProtocols.cif</code> in the same folder.</li>
+                <li>When the program folder is read-only (for example under <code>Program Files</code> or <code>/opt</code>), files fall back to the user folder: <code>%APPDATA%\XinTiao\</code> on Windows and <code>~/.config/XinTiao/</code> on Linux. If both folders contain a file, the most recently written one wins.</li>
+                <li>A corrupted file is first backed up as <code>*.bad_&lt;date&gt;.cif</code> and then rebuilt, so startup never fails.</li>
+                <li><strong>Export config / Import config</strong>: export the current <code>AppConfig.cif</code>; import validates the file, asks before overwriting and takes full effect after a restart.</li>
+            </ul>
+
+            <h3>12.4 Command line</h3>
+            <table>
+                <tr><th>Option</th><th>Description</th></tr>
+                <tr><td><code>--port &lt;COMx&gt;</code></td><td>Serial port; combine with <code>--baud</code>, <code>--parity</code>, <code>--databits</code>, <code>--stopbits</code> to override the defaults</td></tr>
+                <tr><td><code>--tcp &lt;host:port&gt;</code></td><td>TCP client peer</td></tr>
+                <tr><td><code>--udp &lt;localPort&gt;[:&lt;remoteIp&gt;:&lt;remotePort&gt;]</code></td><td>UDP local port, optionally with peer</td></tr>
+                <tr><td><code>--connect</code></td><td>Connect immediately using the parameters above; without it the fields are only pre-filled</td></tr>
+                <tr><td><code>--hex2bin &lt;HEX&gt; &lt;out.bin&gt;</code></td><td>Headless conversion to a binary file, then exit</td></tr>
+                <tr><td><code>--bin2hex &lt;in.bin&gt; &lt;out.txt&gt;</code></td><td>Headless conversion to HEX text, then exit</td></tr>
+                <tr><td><code>--help</code></td><td>Show command line usage</td></tr>
+            </table>
+            <p>Examples:</p>
+            <pre><code>XinTiao.exe --port COM3 --baud 115200 --connect
+XinTiao.exe --tcp 192.168.1.20:502 --connect
+XinTiao.exe --udp 18080:127.0.0.1:18081 --connect
+XinTiao.exe --hex2bin "01 03 00 00 00 0A" request.bin
+XinTiao.exe --bin2hex request.bin request.txt</code></pre>
+            <p>Headless conversion exits with code 0 on success; missing parameters, invalid HEX or I/O failures exit with code 2 and write the reason to <code>XinTiao-cli-error.txt</code> in the temp folder. No window is opened.</p>
+
+            <h2 id="en-s13">13. FAQ</h2>
+
+            <h3>A serial port cannot be opened, saying it is busy or unplugged?</h3>
+            <p>Close other software holding the port (other debuggers, flashing tools, driver panels) or re-plug the device. While disconnected the list refreshes every 2 seconds and a newly attached device is reported as “Serial port added”.</p>
+
+            <h3>Windows shows a firewall prompt the first time UDP or a TCP server is opened?</h3>
+            <p>That is the normal question for a listening port. Allowing it lets other devices on the LAN reach the port; cancelling does not affect loopback testing on the same machine.</p>
+
+            <h3>Modbus polling always reports Timeout?</h3>
+            <ul>
+                <li>Check slave, function code, start address and quantity; coils / discrete inputs and registers live in different address spaces.</li>
+                <li>Check which frame format the link uses: serial and UDP use RTU (with CRC16), TCP uses MBAP (no CRC). Parse a real frame with the tool in section 6.</li>
+                <li>Check the serial parameters (baud rate, parity) and the timeout; on long buses or slow slaves raise Timeout above 1000 ms.</li>
+                <li>If the status is Device exception, look up the exception code in section 6.4 to see whether the function is unsupported or the address is out of range.</li>
+            </ul>
+
+            <h3>The custom protocol window shows nothing?</h3>
+            <ul>
+                <li>Check the master switch reads <strong>Master: On</strong> and the protocol row has <strong>Enable</strong> ticked.</li>
+                <li>Make sure the header matches the actual bytes the device sends (some devices prepend 0x00 or a length byte).</li>
+                <li>Turn on <strong>Show raw</strong> temporarily; if there are no Raw lines either, the data never reached the main window or the master switch is off.</li>
+                <li>For parse errors use the table in section 8.4.</li>
+            </ul>
+
+            <h3>A script reports “Line n: …”?</h3>
+            <p>Line numbers start at 1 and refer to the script line. Common causes: an unsupported statement (for example writing <code>setv(...)</code> without assigning it), a wrong number of function arguments, an unterminated string, or an invalid character inside a HEX string. Rewrite the line as a complete statement and trigger again.</p>
+
+            <h3>Why does the receive area keep getting shorter?</h3>
+            <p>When the receive box reaches the display limit, the oldest whole lines are dropped. This protects the display only; byte counters, <code>Data</code> logs and protocol parsing are unaffected. Raise the limit or pick No limit in About, and turn on Save data when you need the full history.</p>
+
+            <h3>Where is my data stored?</h3>
+            <p>Configuration lives in <code>Config\AppConfig.cif</code> and <code>CustomProtocols.cif</code> next to the program (falling back to the user folder when read-only). Receive logs and raw streams live in the <code>Data</code> folder next to the program (same fallback): <code>yyyy-MM-dd_HH-mm-ss.txt</code>, <code>Raw_*.bin</code> and the protocol window's <code>Data_*_原始.txt</code> / <code>Data_*_解析.txt</code>.</p>
+
+            <h3>Start replay does nothing?</h3>
+            <p>First check that the summary lists more than 0 frames, then check Target: Protocol window needs the custom protocol window open with the master switch on; Current connection needs the main window connected. If the target is unavailable a message is shown and playback stops.</p>
+
+            <h2 id="en-s14">14. Appendix: sample data and CRC table</h2>
+
+            <h3>14.1 Sources of the examples</h3>
+            <ul>
+                <li><strong>AT+CSQ / AT+GMR</strong>: examples from the SIMCom SIM800 AT command manual — replies <code>+CSQ: 22,99</code> and <code>Revision:1418B05SIM800L24</code>, terminated by <code>OK</code>.</li>
+                <li><strong>$GPGGA / $GPRMC</strong>: position sentence examples from the public NMEA 0183 documentation; <code>*47</code> and <code>*6A</code> are XOR checksums that exclude <code>$</code>.</li>
+                <li><strong>11 03 00 6B 00 03 / 11 03 06 AE 41 56 52 43 40 49 AD</strong>: the read-holding-registers request and response example from the Modbus Application Protocol Specification (slave 0x11, start address 107, quantity 3).</li>
+                <li>All other custom protocol, text protocol, script and replay examples are constructed from public rules for demonstration and do not correspond to any real device.</li>
+            </ul>
+
+            <h3>14.2 CRC-16/MODBUS quick table</h3>
+            <p>Checksums of common request frames (append low byte first):</p>
+            <table>
+                <tr><th>Frame body</th><th>CRC16 (append order)</th><th>Complete frame</th></tr>
+                <tr><td><code>01 03 00 00 00 01</code></td><td><code>84 0A</code></td><td><code>01 03 00 00 00 01 84 0A</code></td></tr>
+                <tr><td><code>01 03 00 00 00 02</code></td><td><code>C4 0B</code></td><td><code>01 03 00 00 00 02 C4 0B</code></td></tr>
+                <tr><td><code>01 03 00 00 00 0A</code></td><td><code>C5 CD</code></td><td><code>01 03 00 00 00 0A C5 CD</code></td></tr>
+                <tr><td><code>01 06 00 01 00 64</code></td><td><code>D9 E1</code></td><td><code>01 06 00 01 00 64 D9 E1</code></td></tr>
+                <tr><td><code>02 01 00 00 00 08</code></td><td><code>3D FF</code></td><td><code>02 01 00 00 00 08 3D FF</code></td></tr>
+                <tr><td><code>11 03 00 6B 00 03</code></td><td><code>76 87</code></td><td><code>11 03 00 6B 00 03 76 87</code></td></tr>
+            </table>
+
+            <h3>14.3 Shortcuts and status hints</h3>
+            <table>
+                <tr><th>Action</th><th>How</th></tr>
+                <tr><td>Find / filter received text</td><td><kbd>Ctrl</kbd> + <kbd>F</kbd> opens, <kbd>Enter</kbd> finds the next match, <kbd>Esc</kbd> closes and clears the filter</td></tr>
+                <tr><td>Copy / select all in the receive area</td><td><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>Ctrl</kbd> + <kbd>A</kbd>, or the context menu</td></tr>
+                <tr><td>Connection state</td><td>Top-right badge: Disconnected, TCP connected …, TCP listening …, Disconnecting…</td></tr>
+                <tr><td>Receive hints</td><td>Paused · N K chars buffered, Display limit reached; oldest content discarded</td></tr>
+                <tr><td>Serial hot-plug</td><td>Serial port added / removed</td></tr>
+            </table>
+
+        </article>
+    </div>
+</div>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container inner">
+        <span>© 2026 大鹏鹏 · XinTiao</span>
+        <span>
+            <a href="index.html" data-i18n="nav.home">返回主页</a> ·
+            <a href="privacy.html" data-i18n="nav.privacy">隐私政策</a> ·
+            <a href="mailto:daipeng0809@hotmail.com">daipeng0809@hotmail.com</a>
+        </span>
+    </div>
+</footer>
+
+<script>
+(function () {
+    var root = document.documentElement;
+
+    // keep wide tables scrollable inside their column instead of stretching the page
+    document.querySelectorAll(".manual-body table").forEach(function (tbl) {
+        if (tbl.parentNode && tbl.parentNode.classList && tbl.parentNode.classList.contains("table-wrap")) { return; }
+        var wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+    });
+
+    var back = { "zh-Hans": "返回主页", "zh-Hant": "返回首頁", "en": "Back to home" };
+    var privacy = { "zh-Hans": "隐私政策", "zh-Hant": "隱私政策", "en": "Privacy" };
+    var titles = {
+        "zh-Hans": "XinTiao 使用说明",
+        "zh-Hant": "XinTiao 使用說明",
+        "en": "XinTiao User Guide"
+    };
+
+    function apply(lang) {
+        if (!titles[lang]) { lang = "zh-Hans"; }
+        root.lang = lang;
+
+        document.querySelectorAll(".lang-block").forEach(function (block) {
+            block.classList.toggle("active", block.getAttribute("data-lang") === lang);
+        });
+
+        document.querySelectorAll("[data-i18n='nav.home']").forEach(function (el) {
+            el.textContent = back[lang];
+        });
+
+        document.querySelectorAll("[data-i18n='nav.privacy']").forEach(function (el) {
+            el.textContent = privacy[lang];
+        });
+
+        document.querySelectorAll("button[data-lang]").forEach(function (btn) {
+            btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+        });
+
+        document.title = titles[lang] + " / XinTiao";
+        try { localStorage.setItem("xintiao-lang", lang); } catch (e) { }
+    }
+
+    document.querySelectorAll("button[data-lang]").forEach(function (btn) {
+        btn.addEventListener("click", function () { apply(btn.getAttribute("data-lang")); });
+    });
+
+    var saved = null;
+    try { saved = localStorage.getItem("xintiao-lang"); } catch (e) { }
+
+    var initial = saved;
+    if (!initial) {
+        var nav = (navigator.language || "zh-Hans").toLowerCase();
+        if (nav.indexOf("zh") === 0) { initial = (nav.indexOf("tw") >= 0 || nav.indexOf("hk") >= 0 || nav.indexOf("hant") >= 0) ? "zh-Hant" : "zh-Hans"; }
+        else { initial = "en"; }
+    }
+
+    apply(initial);
+})();
+</script>
+
+</body>
+</html>
