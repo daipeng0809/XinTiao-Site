@@ -390,10 +390,10 @@
 
             <h4>校验</h4>
             <ul>
-            <li>可选算法：8 位累加和（Sum8）、8 位异或（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32，以及 MOD-11 系列：MOD 11-2（ISO 7064）、MOD 11,10（ISO 7064）、ISBN-10、挪威出生号、通用 2-7 循环。</li>
+            <li>可选算法：8 位累加和（Sum8）、8 位异或（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32，以及 MOD 11-2（ISO 7064）。</li>
                 <li><strong>Include header in checksum</strong>（校验是否包含帧头）；<strong>Checksum Byte Order</strong>（校验值在帧中的字节序），Modbus 类协议通常是低字节在前。</li>
-            <li><strong>MOD-11 系列</strong>：校验位固定 1 字节（挪威出生号为 2 字节：第一、第二位校验位，大端时按此顺序写入，小端则交换；字节序选项只对这 2 字节生效），参与校验的字节必须全部是十进制数字——ASCII 数字 <code>30</code>～<code>39</code> 输出 ASCII 校验字符（<code>30</code>～<code>39</code> / <code>58</code>），原始数字值 <code>00</code>～<code>09</code> 输出 <code>00</code>～<code>0A</code>（10 即 X），两种形式不能混用；勾选 Include header 时帧头也必须是数字。ISBN-10 与挪威出生号要求参与校验的数据恰好 9 位数字，挪威出生号任一位算出 10 时按规范弃号并报错。数据含非数字、长度不符或弃号会报 “MOD 11,10 accepts digits 0-9 only …”、“ISBN-10 needs exactly 9 digits …”、“Norwegian birth no. needs exactly 9 digits …” 或 “Norwegian birth no. check digit … computes to 10 …”。</li>
-            <li>校验值位于数据区之后、帧尾之前；解析时不一致，普通算法给出 “Checksum failed …: computed 0x…, frame 0x…”，MOD-11 系列给出 “Check failed (算法名): computed check character 计算值, frame 帧内值”（如挪威出生号为两位数字）。</li>
+            <li><strong>MOD 11-2（ISO 7064）</strong>：校验位固定 1 字节，参与校验的字节必须全部是十进制数字——ASCII 数字 <code>30</code>～<code>39</code> 输出 ASCII 校验字符（<code>30</code>～<code>39</code> / <code>58</code>），原始数字值 <code>00</code>～<code>09</code> 输出 <code>00</code>～<code>0A</code>（10 即 X），两种形式不能混用；勾选 Include header 时帧头也必须是数字。字节序对单字节校验位没有影响；数据含非数字会报 “MOD 11-2 accepts digits 0-9 only …”。</li>
+            <li>校验值位于数据区之后、帧尾之前；解析时不一致，普通算法给出 “Checksum failed …: computed 0x…, frame 0x…”，MOD 11-2 给出 “Check failed (MOD 11-2 (ISO 7064)): computed check character X, frame Y”。</li>
             </ul>
 
             <h4>字段类型</h4>
@@ -432,7 +432,7 @@
                 <tr><td>Separators（分隔符）</td><td>默认 <code>,;|\t</code>（逗号、分号、竖线、制表符）。直接输入空格即按空格切分：连续空格按一个处理，首尾空格不产生空项。</td></tr>
                 <tr><td>Field Offset（文本）</td><td>填“第几个分割项”，从 0 开始。例如第 3 项填 2。</td></tr>
                 <tr><td>Field key（字段头）</td><td>可选，如 <code>temp:</code>。填了字段头就按关键字取值（跳过 <code>:</code> <code>=</code> 与空格），不再按分割项；同一协议里所有字段必须统一用字段头或统一用序号，混用会拒绝生成。</td></tr>
-            <tr><td>文本校验</td><td>勾选校验后，帧尾之前用 <code>*</code> 分隔校验值：普通算法写十六进制（不足位数补 0）；MOD-11 系列在 <code>*</code> 后追加校验字符（<code>0</code>～<code>9</code> 或 <code>X</code>，解析时不区分大小写）：MOD 11-2、MOD 11,10、ISBN-10、通用 2-7 循环为 1 位，挪威出生号为 2 位数字。默认校验范围是 <code>*</code> 之前的数据区，可勾选把帧头也算进去。</td></tr>
+            <tr><td>文本校验</td><td>勾选校验后，帧尾之前用 <code>*</code> 分隔校验值：普通算法写十六进制（不足位数补 0）；MOD 11-2（ISO 7064）在 <code>*</code> 后追加 1 位校验字符（<code>0</code>～<code>9</code> 或 <code>X</code>，解析时不区分大小写）。默认校验范围是 <code>*</code> 之前的数据区，可勾选把帧头也算进去。</td></tr>
             </table>
 
             <h4>示例一：CSV 行</h4>
@@ -450,17 +450,6 @@
             <pre><code>ID0794*0
 ID079*X</code></pre>
 
-            <h4>示例四：其他 MOD-11 变体的文本帧</h4>
-            <p>沿用 Header <code>ID</code>、Tail 空、字段 Digits（ascii，序号 0）的文本协议，只把校验算法换成对应变体：</p>
-            <table>
-                <tr><th>算法</th><th>字段值</th><th>完整帧</th></tr>
-                <tr><td>MOD 11,10（ISO 7064）</td><td><code>79462</code></td><td><code>ID79462*3</code></td></tr>
-                <tr><td>ISBN-10</td><td><code>030640615</code> / <code>080442957</code></td><td><code>ID030640615*2</code> / <code>ID080442957*X</code></td></tr>
-                <tr><td>挪威出生号</td><td><code>010101500</code></td><td><code>ID010101500*74</code></td></tr>
-                <tr><td>通用 2-7 循环</td><td><code>1234567</code> / <code>5</code></td><td><code>ID1234567*7</code> / <code>ID5*X</code></td></tr>
-            </table>
-            <p>挪威出生号文本帧的 <code>*</code> 后为 2 位数字；校验字符不区分大小写（如 <code>*x</code>）。字段值长度不符（ISBN-10 / 挪威出生号要求恰好 9 位）或挪威出生号算出 10 时解析失败并给出对应原因。</p>
-
             <h3>8.4 解析失败的常见提示</h3>
             <table>
                 <tr><th>提示</th><th>原因</th><th>处理</th></tr>
@@ -468,12 +457,9 @@ ID079*X</code></pre>
                 <tr><td>Length field position … exceeds the … limit</td><td>长度字段偏移过大</td><td>确认偏移是相对帧头结束位置</td></tr>
                 <tr><td>Abnormal length value (raw …, adjusted …)</td><td>读到的长度值不合理，多半是帧头错位</td><td>检查帧头是否唯一、是否漏掉前置字节</td></tr>
                 <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>校验范围或算法不对</td><td>确认是否包含帧头、字节序、算法变体</td></tr>
-            <tr><td>Check failed (…): computed check character …, frame …</td><td>MOD-11 系列（括号内为算法名）的校验字符与计算值不一致，如 <code>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</code></td><td>确认校验范围是否包含帧头、参与校验的数据是否全为数字；普通算法仍提示 Checksum failed …</td></tr>
-            <tr><td>(算法名) accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>参与 MOD-11 校验的数据含非数字字节，或混用了 ASCII 数字与原始数字字节；前缀为算法名，如 <code>MOD 11,10 …</code>、<code>ISBN-10 …</code></td><td>只保留十进制数字，并统一一种字节形式；帧头参与校验时帧头也必须是数字</td></tr>
-            <tr><td>No *check character found before the tail (… needs …)</td><td>文本协议启用了 MOD-11 系列校验但帧里没有 <code>*</code>；括号内为算法名与期望格式（如 MOD 11,10 需要 1 位数字、挪威出生号需要 2 位数字）</td><td>补上 <code>*0</code> / <code>*X</code> / <code>*74</code> 这类校验字符，或关闭校验</td></tr>
-            <tr><td>ISBN-10 needs exactly 9 digits (got 8).</td><td>ISBN-10 校验的数据区不是 9 位数字</td><td>把数据区改为恰好 9 位十进制数字</td></tr>
-            <tr><td>Norwegian birth no. needs exactly 9 digits (got 8).</td><td>挪威出生号校验的数据区不是 9 位数字</td><td>数据区填入 DDMMYY + 3 位个人号（共 9 位数字）</td></tr>
-            <tr><td>Norwegian birth no. check digit 1 computes to 10; the number is discarded (no check digit can be assigned).</td><td>挪威出生号按规范算出 10 必须弃号（第 2 位同理）</td><td>更换个人号，使两位校验位都不为 10</td></tr>
+            <tr><td>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</td><td>文本帧或字节帧里的 MOD 11-2 校验字符与计算值不一致</td><td>确认校验范围是否包含帧头、参与校验的数据是否全为数字；普通算法仍提示 Checksum failed …</td></tr>
+            <tr><td>MOD 11-2 accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>参与 MOD 11-2 校验的数据含非数字字节，或混用了 ASCII 数字与原始数字字节</td><td>只保留十进制数字，并统一一种字节形式；帧头参与校验时帧头也必须是数字</td></tr>
+            <tr><td>No *check character found before the tail (MOD 11-2 (ISO 7064) needs one digit 0-9 or X)</td><td>文本协议启用了 MOD 11-2 校验但帧里没有 <code>*</code></td><td>补上 <code>*0</code> 或 <code>*X</code> 这类校验字符，或关闭校验</td></tr>
                 <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>字段偏移 + 长度超过数据区</td><td>调整偏移或长度方式</td></tr>
                 <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>文本序号超出实际分割项</td><td>检查分隔符与序号</td></tr>
                 <tr><td>No *XX checksum found before the tail</td><td>文本协议启用了校验但帧里没有 <code>*</code></td><td>补上 <code>*校验</code> 或关闭校验</td></tr>
@@ -1188,10 +1174,10 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
 
             <h4>檢查碼</h4>
             <ul>
-            <li>可選演算法：8 位累加和（Sum8）、8 位 XOR（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32，以及 MOD-11 系列：MOD 11-2（ISO 7064）、MOD 11,10（ISO 7064）、ISBN-10、挪威出生號、通用 2-7 循環。</li>
+            <li>可選演算法：8 位累加和（Sum8）、8 位 XOR（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32，以及 MOD 11-2（ISO 7064）。</li>
                 <li><strong>Include header in checksum</strong>（檢查碼是否包含幀頭）；<strong>Checksum Byte Order</strong>（檢查碼在幀中的位元組序），Modbus 類協議通常是低位元組在前。</li>
-            <li><strong>MOD-11 系列</strong>：檢查位固定 1 位元組（挪威出生號為 2 位元組：第一、第二位檢查位，大端時按此順序寫入，小端則交換；位元組序選項只對這 2 位元組生效），參與檢查的位元組必須全部是十進位數字——ASCII 數字 <code>30</code>～<code>39</code> 輸出 ASCII 檢查字元（<code>30</code>～<code>39</code> / <code>58</code>），原始數字值 <code>00</code>～<code>09</code> 輸出 <code>00</code>～<code>0A</code>（10 即 X），兩種形式不能混用；勾選 Include header 時幀頭也必須是數字。ISBN-10 與挪威出生號要求參與檢查的資料恰好 9 位數字，挪威出生號任一位算出 10 時依規範棄號並報錯。資料含非數字、長度不符或棄號會報「MOD 11,10 accepts digits 0-9 only …」、「ISBN-10 needs exactly 9 digits …」、「Norwegian birth no. needs exactly 9 digits …」或「Norwegian birth no. check digit … computes to 10 …」。</li>
-            <li>檢查碼位於資料區之後、幀尾之前；解析時不一致，一般演算法給出「Checksum failed …: computed 0x…, frame 0x…」，MOD-11 系列給出「Check failed (演算法名): computed check character 計算值, frame 幀內值」（如挪威出生號為兩位數字）。</li>
+            <li><strong>MOD 11-2（ISO 7064）</strong>：檢查位固定 1 位元組，參與檢查的位元組必須全部是十進位數字——ASCII 數字 <code>30</code>～<code>39</code> 輸出 ASCII 檢查字元（<code>30</code>～<code>39</code> / <code>58</code>），原始數字值 <code>00</code>～<code>09</code> 輸出 <code>00</code>～<code>0A</code>（10 即 X），兩種形式不能混用；勾選 Include header 時幀頭也必須是數字。位元組序對單位元組檢查位沒有影響；資料含非數字會報「MOD 11-2 accepts digits 0-9 only …」。</li>
+            <li>檢查碼位於資料區之後、幀尾之前；解析時不一致，一般演算法給出「Checksum failed …: computed 0x…, frame 0x…」，MOD 11-2 給出「Check failed (MOD 11-2 (ISO 7064)): computed check character X, frame Y」。</li>
             </ul>
 
             <h4>欄位類型</h4>
@@ -1230,7 +1216,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>Separators（分隔字元）</td><td>預設 <code>,;|\t</code>（逗號、分號、垂直線、定位字元）。直接輸入空格即依空格切分：連續空格視為一個，首尾空格不產生空項。</td></tr>
                 <tr><td>Field Offset（文字）</td><td>填「第幾個分割項」，從 0 開始。例如第 3 項填 2。</td></tr>
                 <tr><td>Field key（欄位頭）</td><td>可選，如 <code>temp:</code>。填了欄位頭就依關鍵字取值（跳過 <code>:</code> <code>=</code> 與空格），不再依分割項；同一協議裡所有欄位必須統一用欄位頭或統一用序號，混用會拒絕產生。</td></tr>
-            <tr><td>文字檢查碼</td><td>勾選檢查碼後，幀尾之前用 <code>*</code> 分隔檢查值：一般演算法寫十六進位（位數不足補 0）；MOD-11 系列在 <code>*</code> 後附加檢查字元（<code>0</code>～<code>9</code> 或 <code>X</code>，解析時不分大小寫）：MOD 11-2、MOD 11,10、ISBN-10、通用 2-7 循環為 1 位，挪威出生號為 2 位數字。預設檢查範圍是 <code>*</code> 之前的資料區，可勾選把幀頭也算進去。</td></tr>
+            <tr><td>文字檢查碼</td><td>勾選檢查碼後，幀尾之前用 <code>*</code> 分隔檢查值：一般演算法寫十六進位（位數不足補 0）；MOD 11-2（ISO 7064）在 <code>*</code> 後附加 1 位檢查字元（<code>0</code>～<code>9</code> 或 <code>X</code>，解析時不分大小寫）。預設檢查範圍是 <code>*</code> 之前的資料區，可勾選把幀頭也算進去。</td></tr>
             </table>
 
             <h4>範例一：CSV 行</h4>
@@ -1248,17 +1234,6 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <pre><code>ID0794*0
 ID079*X</code></pre>
 
-            <h4>範例四：其他 MOD-11 變體的文字幀</h4>
-            <p>沿用 Header <code>ID</code>、Tail 空、欄位 Digits（ascii，序號 0）的文字協議，只把檢查演算法換成對應變體：</p>
-            <table>
-                <tr><th>演算法</th><th>欄位值</th><th>完整幀</th></tr>
-                <tr><td>MOD 11,10（ISO 7064）</td><td><code>79462</code></td><td><code>ID79462*3</code></td></tr>
-                <tr><td>ISBN-10</td><td><code>030640615</code> / <code>080442957</code></td><td><code>ID030640615*2</code> / <code>ID080442957*X</code></td></tr>
-                <tr><td>挪威出生號</td><td><code>010101500</code></td><td><code>ID010101500*74</code></td></tr>
-                <tr><td>通用 2-7 循環</td><td><code>1234567</code> / <code>5</code></td><td><code>ID1234567*7</code> / <code>ID5*X</code></td></tr>
-            </table>
-            <p>挪威出生號文字幀的 <code>*</code> 後為 2 位數字；檢查字元不分大小寫（如 <code>*x</code>）。欄位值長度不符（ISBN-10 / 挪威出生號要求恰好 9 位）或挪威出生號算出 10 時解析失敗並給出對應原因。</p>
-
             <h3>8.4 解析失敗的常見提示</h3>
             <table>
                 <tr><th>提示</th><th>原因</th><th>處理</th></tr>
@@ -1266,12 +1241,9 @@ ID079*X</code></pre>
                 <tr><td>Length field position … exceeds the … limit</td><td>長度欄位位移過大</td><td>確認位移是相對幀頭結束位置</td></tr>
                 <tr><td>Abnormal length value (raw …, adjusted …)</td><td>讀到的長度值不合理，多半是幀頭錯位</td><td>檢查幀頭是否唯一、是否漏掉前置位元組</td></tr>
                 <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>檢查範圍或演算法不對</td><td>確認是否包含幀頭、位元組序、演算法變體</td></tr>
-            <tr><td>Check failed (…): computed check character …, frame …</td><td>MOD-11 系列（括號內為演算法名）的檢查字元與計算值不一致，如 <code>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</code></td><td>確認檢查範圍是否包含幀頭、參與檢查的資料是否全為數字；一般演算法仍提示 Checksum failed …</td></tr>
-            <tr><td>(演算法名) accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>參與 MOD-11 檢查的資料含非數字位元組，或混用了 ASCII 數字與原始數字位元組；前綴為演算法名，如 <code>MOD 11,10 …</code>、<code>ISBN-10 …</code></td><td>只保留十進位數字，並統一一種位元組形式；幀頭參與檢查時幀頭也必須是數字</td></tr>
-            <tr><td>No *check character found before the tail (… needs …)</td><td>文字協議啟用了 MOD-11 系列檢查碼但幀裡沒有 <code>*</code>；括號內為演算法名與期望格式（如 MOD 11,10 需要 1 位數字、挪威出生號需要 2 位數字）</td><td>補上 <code>*0</code> / <code>*X</code> / <code>*74</code> 這類檢查字元，或關閉檢查碼</td></tr>
-            <tr><td>ISBN-10 needs exactly 9 digits (got 8).</td><td>ISBN-10 檢查的資料區不是 9 位數字</td><td>把資料區改為恰好 9 位十進位數字</td></tr>
-            <tr><td>Norwegian birth no. needs exactly 9 digits (got 8).</td><td>挪威出生號檢查的資料區不是 9 位數字</td><td>資料區填入 DDMMYY + 3 位個人號（共 9 位數字）</td></tr>
-            <tr><td>Norwegian birth no. check digit 1 computes to 10; the number is discarded (no check digit can be assigned).</td><td>挪威出生號依規範算出 10 必須棄號（第 2 位同理）</td><td>更換個人號，使兩位檢查位都不為 10</td></tr>
+            <tr><td>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</td><td>文字幀或位元組幀裡的 MOD 11-2 檢查字元與計算值不一致</td><td>確認檢查範圍是否包含幀頭、參與檢查的資料是否全為數字；一般演算法仍提示 Checksum failed …</td></tr>
+            <tr><td>MOD 11-2 accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>參與 MOD 11-2 檢查的資料含非數字位元組，或混用了 ASCII 數字與原始數字位元組</td><td>只保留十進位數字，並統一一種位元組形式；幀頭參與檢查時幀頭也必須是數字</td></tr>
+            <tr><td>No *check character found before the tail (MOD 11-2 (ISO 7064) needs one digit 0-9 or X)</td><td>文字協議啟用了 MOD 11-2 檢查碼但幀裡沒有 <code>*</code></td><td>補上 <code>*0</code> 或 <code>*X</code> 這類檢查字元，或關閉檢查碼</td></tr>
                 <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>欄位位移 + 長度超過資料區</td><td>調整位移或長度方式</td></tr>
                 <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>文字序號超出實際分割項</td><td>檢查分隔字元與序號</td></tr>
                 <tr><td>No *XX checksum found before the tail</td><td>文字協議啟用了檢查碼但幀裡沒有 <code>*</code></td><td>補上 <code>*檢查碼</code> 或關閉檢查碼</td></tr>
@@ -1986,10 +1958,10 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
 
             <h4>Checksum</h4>
             <ul>
-            <li>Algorithms: 8-bit sum (Sum8), 8-bit XOR (Xor8 / BCC), CRC-8 (0x07), 16-bit sum (Sum16), CRC-16/MODBUS, CRC-16/CCITT-FALSE, CRC-32 and the MOD-11 family: MOD 11-2 (ISO 7064), MOD 11,10 (ISO 7064), ISBN-10, Norwegian birth no. and Generic 2-7 cycle.</li>
+            <li>Algorithms: 8-bit sum (Sum8), 8-bit XOR (Xor8 / BCC), CRC-8 (0x07), 16-bit sum (Sum16), CRC-16/MODBUS, CRC-16/CCITT-FALSE, CRC-32 and MOD 11-2 (ISO 7064).</li>
                 <li><strong>Include header in checksum</strong> and <strong>Checksum Byte Order</strong>; Modbus-style protocols usually send the checksum low byte first.</li>
-            <li><strong>MOD-11 family</strong>: the check value is always 1 byte (2 bytes for the Norwegian birth no.: first and second check digit, written in that order when big-endian and swapped when little-endian; the byte-order option applies to these 2 bytes), and every covered byte must be a decimal digit — ASCII digits <code>30</code>–<code>39</code> produce the ASCII check character (<code>30</code>–<code>39</code> / <code>58</code>), raw digit values <code>00</code>–<code>09</code> produce <code>00</code>–<code>0A</code> (10 meaning X); the two forms cannot be mixed, and with “Include header in checksum” the header must be numeric too. ISBN-10 and the Norwegian birth no. require exactly 9 covered digits, and a Norwegian number is discarded with an error when either check digit would be 10. Non-digit data, a wrong length or a discarded number is reported as “MOD 11,10 accepts digits 0-9 only …”, “ISBN-10 needs exactly 9 digits …”, “Norwegian birth no. needs exactly 9 digits …” or “Norwegian birth no. check digit … computes to 10 …”.</li>
-            <li>The checksum sits after the data area and before the tail. On a mismatch, the usual algorithms report “Checksum failed …: computed 0x…, frame 0x…” while the MOD-11 family reports “Check failed (algorithm): computed check character computed, frame frame” (two digits for the Norwegian birth no.).</li>
+            <li><strong>MOD 11-2 (ISO 7064)</strong>: the check digit is always 1 byte and every covered byte must be a decimal digit — ASCII digits <code>30</code>–<code>39</code> produce the ASCII check character (<code>30</code>–<code>39</code> / <code>58</code>), raw digit values <code>00</code>–<code>09</code> produce <code>00</code>–<code>0A</code> (10 meaning X); the two forms cannot be mixed, and with “Include header in checksum” the header must be numeric too. Byte order has no effect on a single-byte check digit; non-digit data is reported as “MOD 11-2 accepts digits 0-9 only …”.</li>
+            <li>The checksum sits after the data area and before the tail. On a mismatch, the usual algorithms report “Checksum failed …: computed 0x…, frame 0x…” while MOD 11-2 reports “Check failed (MOD 11-2 (ISO 7064)): computed check character X, frame Y”.</li>
             </ul>
 
             <h4>Field types</h4>
@@ -2028,7 +2000,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>Separators</td><td>Default <code>,;|\t</code> (comma, semicolon, pipe, tab). A space in the list splits on spaces: runs collapse and leading / trailing spaces produce no empty items.</td></tr>
                 <tr><td>Field Offset (text)</td><td>The split-item index, starting at 0 (the third item is 2).</td></tr>
                 <tr><td>Field key</td><td>Optional, e.g. <code>temp:</code>. With a key the value is taken by keyword (skipping <code>:</code>, <code>=</code> and spaces) instead of by index; a protocol must use keys for all fields or indices for all fields, mixing is rejected when generating.</td></tr>
-            <tr><td>Text checksum</td><td>When enabled, the check value is separated by <code>*</code> before the tail: the usual algorithms write hex (zero padded), while the MOD-11 family appends check characters (<code>0</code>–<code>9</code> or <code>X</code>, parsed case-insensitively): MOD 11-2, MOD 11,10, ISBN-10 and Generic 2-7 cycle use 1 character, the Norwegian birth no. uses 2 digits. By default it covers the data area before <code>*</code>; tick “include header” to cover the header as well.</td></tr>
+            <tr><td>Text checksum</td><td>When enabled, the check value is separated by <code>*</code> before the tail: the usual algorithms write hex (zero padded), while MOD 11-2 (ISO 7064) appends a single check character (<code>0</code>–<code>9</code> or <code>X</code>, parsed case-insensitively). By default it covers the data area before <code>*</code>; tick “include header” to cover the header as well.</td></tr>
             </table>
 
             <h4>Example 1: CSV line</h4>
@@ -2046,17 +2018,6 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <pre><code>ID0794*0
 ID079*X</code></pre>
 
-            <h4>Example 4: text frames with the other MOD-11 variants</h4>
-            <p>Keep the text protocol with Header <code>ID</code>, empty tail and field Digits (ascii, index 0) and only switch the checksum algorithm:</p>
-            <table>
-                <tr><th>Algorithm</th><th>Field value</th><th>Complete frame</th></tr>
-                <tr><td>MOD 11,10 (ISO 7064)</td><td><code>79462</code></td><td><code>ID79462*3</code></td></tr>
-                <tr><td>ISBN-10</td><td><code>030640615</code> / <code>080442957</code></td><td><code>ID030640615*2</code> / <code>ID080442957*X</code></td></tr>
-                <tr><td>Norwegian birth no.</td><td><code>010101500</code></td><td><code>ID010101500*74</code></td></tr>
-                <tr><td>Generic 2-7 cycle</td><td><code>1234567</code> / <code>5</code></td><td><code>ID1234567*7</code> / <code>ID5*X</code></td></tr>
-            </table>
-            <p>The Norwegian frame carries 2 digits after <code>*</code>; check characters are case-insensitive (e.g. <code>*x</code>). A wrong data length (ISBN-10 / Norwegian need exactly 9 digits) or a Norwegian number that would produce a check digit of 10 fails with the matching reason.</p>
-
             <h3>8.4 Common parse errors</h3>
             <table>
                 <tr><th>Message</th><th>Cause</th><th>Fix</th></tr>
@@ -2064,12 +2025,9 @@ ID079*X</code></pre>
                 <tr><td>Length field position … exceeds the … limit</td><td>The length field offset is too large</td><td>Remember the offset is measured from the end of the header</td></tr>
                 <tr><td>Abnormal length value (raw …, adjusted …)</td><td>An implausible length was read, usually a false header match</td><td>Check the header is unique and no leading byte is missing</td></tr>
                 <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>Wrong range or algorithm</td><td>Check include-header, byte order and the algorithm variant</td></tr>
-            <tr><td>Check failed (…): computed check character …, frame …</td><td>The check character of a MOD-11 variant (algorithm name in parentheses) differs from the computed one, e.g. <code>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</code></td><td>Check whether the header is included and the covered data is digits only; other algorithms still report Checksum failed …</td></tr>
-            <tr><td>(algorithm) accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>The data covered by a MOD-11 variant contains a non-digit byte or mixes the ASCII and raw digit forms; the prefix is the algorithm name such as <code>MOD 11,10 …</code> or <code>ISBN-10 …</code></td><td>Keep decimal digits only in one byte form; when the header is covered it must be numeric too</td></tr>
-            <tr><td>No *check character found before the tail (… needs …)</td><td>A text protocol expects a MOD-11 check character but there is no <code>*</code>; the parentheses show the algorithm and expected pattern (e.g. MOD 11,10 needs one digit, the Norwegian birth no. needs two digits)</td><td>Append a check character such as <code>*0</code>, <code>*X</code> or <code>*74</code>, or turn the checksum off</td></tr>
-            <tr><td>ISBN-10 needs exactly 9 digits (got 8).</td><td>The data area covered by ISBN-10 is not 9 digits</td><td>Use exactly 9 decimal digits</td></tr>
-            <tr><td>Norwegian birth no. needs exactly 9 digits (got 8).</td><td>The data area covered by the Norwegian birth no. is not 9 digits</td><td>Provide DDMMYY + 3 individual digits (9 digits in total)</td></tr>
-            <tr><td>Norwegian birth no. check digit 1 computes to 10; the number is discarded (no check digit can be assigned).</td><td>The Norwegian rules require discarding the number when a check digit would be 10 (same for check digit 2)</td><td>Use another individual number so that neither check digit is 10</td></tr>
+            <tr><td>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</td><td>The MOD 11-2 check character in a text or byte frame differs from the computed one</td><td>Check whether the header is included and the covered data is digits only; other algorithms still report Checksum failed …</td></tr>
+            <tr><td>MOD 11-2 accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>The data covered by MOD 11-2 contains a non-digit byte or mixes the ASCII and raw digit forms</td><td>Keep decimal digits only in one byte form; when the header is covered it must be numeric too</td></tr>
+            <tr><td>No *check character found before the tail (MOD 11-2 (ISO 7064) needs one digit 0-9 or X)</td><td>A text protocol expects a MOD 11-2 check character but there is no <code>*</code></td><td>Append a check character such as <code>*0</code> or <code>*X</code>, or turn the checksum off</td></tr>
                 <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>Offset + length exceed the data area</td><td>Adjust the offset or the length mode</td></tr>
                 <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>Text index beyond the available items</td><td>Check the separators and indices</td></tr>
                 <tr><td>No *XX checksum found before the tail</td><td>A text protocol expects a checksum but there is no <code>*</code></td><td>Add <code>*checksum</code> or disable the checksum</td></tr>
