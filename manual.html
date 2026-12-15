@@ -617,10 +617,6 @@ ID079*X</code></pre>
                 <tr><td><code>crc16(hex)</code></td><td>HEX 字符串</td><td>CRC-16/MODBUS，返回低字节在前的大写 HEX，如 <code>C5 CD</code></td></tr>
                 <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX 字符串</td><td>单字节异或 / 累加和，返回两位大写 HEX</td></tr>
             <tr><td><code>mod11(text)</code></td><td>十进制数字文本</td><td>ISO 7064 MOD 11-2 校验字符（<code>0</code>～<code>9</code> 或 <code>X</code>）；输入含非数字字符时报错</td></tr>
-            <tr><td><code>mod11_10(text)</code></td><td>十进制数字文本</td><td>ISO 7064 MOD 11,10 校验位（恒为 <code>0</code>～<code>9</code> 数字）；输入含非数字字符时报错</td></tr>
-            <tr><td><code>isbn10(text)</code></td><td>恰好 9 位数字文本</td><td>ISBN-10 校验字符（<code>0</code>～<code>9</code> 或 <code>X</code>）；长度不符或含非数字字符时报错</td></tr>
-            <tr><td><code>mod11_fnr(text)</code></td><td>恰好 9 位数字文本</td><td>挪威出生号 2 位校验位（两位数字）；长度不符、含非数字或算出 10 弃号时报错</td></tr>
-            <tr><td><code>mod11_27(text)</code></td><td>十进制数字文本（长度任意）</td><td>通用 2-7 循环校验字符（<code>0</code>～<code>9</code> 或 <code>X</code>）；输入含非数字字符时报错</td></tr>
                 <tr><td><code>rand(a, b)</code></td><td>整数 a、b</td><td>[a, b] 内随机整数</td></tr>
                 <tr><td><code>now()</code></td><td>无</td><td>当前 Unix 毫秒时间戳</td></tr>
                 <tr><td><code>getv(key)</code></td><td>键名</td><td>读取跨触发保存的状态变量，默认 0</td></tr>
@@ -660,13 +656,6 @@ sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
 log "check=" + c
 send "ID" + rx + c</code></pre>
             <p>收到纯数字文本（如 <code>0794</code>）时，<code>mod11()</code> 返回其校验字符（<code>0794</code> 得到 <code>0</code>，<code>079</code> 得到 <code>X</code>），再拼到回复末尾发送；输入含非数字字符会出现 <code>Script error: Line n: MOD 11-2 accepts digits 0-9 only …</code>。</p>
-
-            <h4>示例五：其他 MOD-11 校验函数</h4>
-            <pre><code>log "m1110=" + mod11_10("79462")
-log "isbn=" + isbn10("080442957")
-log "fnr=" + mod11_fnr("151086950")
-log "cycle=" + mod11_27("1234567")</code></pre>
-            <p>输出面板依次显示 <code>m1110=3</code>、<code>isbn=X</code>、<code>fnr=88</code>、<code>cycle=7</code>。各函数参数都是十进制数字文本：<code>isbn10</code> 与 <code>mod11_fnr</code> 要求恰好 9 位数字；<code>mod11_fnr("100000012")</code> 因第 1 位校验位算出 10 而报错弃号；输入含非数字字符时同样以 <code>Script error: Line n: …</code> 报错并中止。</p>
 
             <h2 id="zh-s11">11. 数据回放</h2>
             <p>自定义协议窗口右上角的 <strong>Data Replay</strong>（数据回放）把接收区保存到 <code>Data</code> 目录的日志按原始时间间隔重放，用于离线复现现场问题，也可以把回放的帧经当前连接真实发出去模拟设备。</p>
@@ -1401,10 +1390,6 @@ ID079*X</code></pre>
                 <tr><td><code>crc16(hex)</code></td><td>HEX 字串</td><td>CRC-16/MODBUS，傳回低位元組在前的大寫 HEX，如 <code>C5 CD</code></td></tr>
                 <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX 字串</td><td>單位元組 XOR / 累加和，傳回兩位大寫 HEX</td></tr>
             <tr><td><code>mod11(text)</code></td><td>十進位數字文字</td><td>ISO 7064 MOD 11-2 檢查字元（<code>0</code>～<code>9</code> 或 <code>X</code>）；輸入含非數字字元時報錯</td></tr>
-            <tr><td><code>mod11_10(text)</code></td><td>十進位數字文字</td><td>ISO 7064 MOD 11,10 檢查位（恆為 <code>0</code>～<code>9</code> 數字）；輸入含非數字字元時報錯</td></tr>
-            <tr><td><code>isbn10(text)</code></td><td>恰好 9 位數字文字</td><td>ISBN-10 檢查字元（<code>0</code>～<code>9</code> 或 <code>X</code>）；長度不符或含非數字字元時報錯</td></tr>
-            <tr><td><code>mod11_fnr(text)</code></td><td>恰好 9 位數字文字</td><td>挪威出生號 2 位檢查位（兩位數字）；長度不符、含非數字或算出 10 棄號時報錯</td></tr>
-            <tr><td><code>mod11_27(text)</code></td><td>十進位數字文字（長度任意）</td><td>通用 2-7 循環檢查字元（<code>0</code>～<code>9</code> 或 <code>X</code>）；輸入含非數字字元時報錯</td></tr>
                 <tr><td><code>rand(a, b)</code></td><td>整數 a、b</td><td>[a, b] 內隨機整數</td></tr>
                 <tr><td><code>now()</code></td><td>無</td><td>目前 Unix 毫秒時間戳</td></tr>
                 <tr><td><code>getv(key)</code></td><td>鍵名</td><td>讀取跨觸發儲存的狀態變數，預設 0</td></tr>
@@ -1444,13 +1429,6 @@ sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
 log "check=" + c
 send "ID" + rx + c</code></pre>
             <p>收到純數字文字（如 <code>0794</code>）時，<code>mod11()</code> 傳回其檢查字元（<code>0794</code> 得到 <code>0</code>，<code>079</code> 得到 <code>X</code>），再拼到回覆末尾傳送；輸入含非數字字元會出現 <code>Script error: Line n: MOD 11-2 accepts digits 0-9 only …</code>。</p>
-
-            <h4>範例五：其他 MOD-11 檢查函式</h4>
-            <pre><code>log "m1110=" + mod11_10("79462")
-log "isbn=" + isbn10("080442957")
-log "fnr=" + mod11_fnr("151086950")
-log "cycle=" + mod11_27("1234567")</code></pre>
-            <p>輸出面板依次顯示 <code>m1110=3</code>、<code>isbn=X</code>、<code>fnr=88</code>、<code>cycle=7</code>。各函式參數都是十進位數字文字：<code>isbn10</code> 與 <code>mod11_fnr</code> 要求恰好 9 位數字；<code>mod11_fnr("100000012")</code> 因第 1 位檢查位算出 10 而報錯棄號；輸入含非數字字元時同樣以 <code>Script error: Line n: …</code> 報錯並中止。</p>
 
             <h2 id="tw-s11">11. 資料回放</h2>
             <p>自訂協議視窗右上角的 <strong>Data Replay</strong>（資料回放）把接收區儲存到 <code>Data</code> 目錄的日誌依原始時間間隔重放，用於離線復現現場問題，也可以把回放的幀經目前連線真實發出去模擬裝置。</p>
@@ -2185,10 +2163,6 @@ ID079*X</code></pre>
                 <tr><td><code>crc16(hex)</code></td><td>HEX string</td><td>CRC-16/MODBUS as uppercase HEX, low byte first, e.g. <code>C5 CD</code></td></tr>
                 <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX string</td><td>Single-byte XOR / sum as two uppercase HEX digits</td></tr>
             <tr><td><code>mod11(text)</code></td><td>decimal digit text</td><td>ISO 7064 MOD 11-2 check character (<code>0</code>–<code>9</code> or <code>X</code>); raises an error when the text contains non-digits</td></tr>
-            <tr><td><code>mod11_10(text)</code></td><td>decimal digit text</td><td>ISO 7064 MOD 11,10 check digit (always numeric <code>0</code>–<code>9</code>); raises an error when the text contains non-digits</td></tr>
-            <tr><td><code>isbn10(text)</code></td><td>exactly 9 digit text</td><td>ISBN-10 check character (<code>0</code>–<code>9</code> or <code>X</code>); raises an error on wrong length or non-digits</td></tr>
-            <tr><td><code>mod11_fnr(text)</code></td><td>exactly 9 digit text</td><td>Norwegian birth no. 2 check digits; raises an error on wrong length, non-digits or a discarded number</td></tr>
-            <tr><td><code>mod11_27(text)</code></td><td>decimal digit text (any length)</td><td>Generic 2-7 cycle check character (<code>0</code>–<code>9</code> or <code>X</code>); raises an error when the text contains non-digits</td></tr>
                 <tr><td><code>rand(a, b)</code></td><td>integers a, b</td><td>Random integer in [a, b]</td></tr>
                 <tr><td><code>now()</code></td><td>none</td><td>Current Unix time in milliseconds</td></tr>
                 <tr><td><code>getv(key)</code></td><td>key</td><td>Reads a state value kept across triggers, default 0</td></tr>
@@ -2228,13 +2202,6 @@ sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
 log "check=" + c
 send "ID" + rx + c</code></pre>
             <p>When plain digit text arrives (for example <code>0794</code>), <code>mod11()</code> returns its check character (<code>0794</code> gives <code>0</code>, <code>079</code> gives <code>X</code>), which is appended before replying. Non-digit input fails with <code>Script error: Line n: MOD 11-2 accepts digits 0-9 only …</code>.</p>
-
-            <h4>Example 5: the other MOD-11 functions</h4>
-            <pre><code>log "m1110=" + mod11_10("79462")
-log "isbn=" + isbn10("080442957")
-log "fnr=" + mod11_fnr("151086950")
-log "cycle=" + mod11_27("1234567")</code></pre>
-            <p>The output panel shows <code>m1110=3</code>, <code>isbn=X</code>, <code>fnr=88</code> and <code>cycle=7</code>. Every function takes decimal digit text: <code>isbn10</code> and <code>mod11_fnr</code> need exactly 9 digits; <code>mod11_fnr("100000012")</code> fails as discarded because check digit 1 would be 10; non-digit input likewise stops with <code>Script error: Line n: …</code>.</p>
 
             <h2 id="en-s11">11. Data replay</h2>
             <p><strong>Data Replay</strong> at the top right of the Custom Protocol window replays logs saved in the <code>Data</code> folder at their original timing, for offline reproduction — or sends the replayed frames over the current connection to simulate a device.</p>
