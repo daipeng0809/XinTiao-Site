@@ -141,7 +141,7 @@
             <table>
                 <tr><th>开关</th><th>作用</th></tr>
                 <tr><td>Paused / Live（已暂停 / 实时显示）</td><td>暂停只停止刷新接收框，接收线程、字节计数与“保存数据”照常运行；标题旁显示积压的字符数，恢复后一次性补齐。</td></tr>
-                <tr><td>Show sent / Hide sent（显示 / 不显示发送）</td><td>开启后自己发送的数据也回显在接收框，前缀 <code>[TX nB]</code> 或 <code>Sent=&gt; </code>。</td></tr>
+                <tr><td>Show sent / Hide sent（显示 / 不显示发送）</td><td>开启后自己发送的数据也回显在接收框，前缀 <code>[TX nB]</code> 或 <code>Sent=&gt; </code>。回显内容跟随接收区当前“文本 / HEX 显示”方式：文本显示时 HEX 发送按当前收发编码解码为文本、文本发送保留原输入；HEX 显示时统一按实际发送字节（含自动追加的 CRLF）显示。</td></tr>
                 <tr><td>Save data / Don't save（保存 / 不保存数据）</td><td>把接收框内容写入程序目录 <code>Data</code> 文件夹，文件名 <code>yyyy-MM-dd_HH-mm-ss.txt</code>；同时把原始字节流写入 <code>Raw_日期时间.bin</code>（不含方向与时间，包含轮询应答与文件协议 ACK）。</td></tr>
                 <tr><td>Show time / Hide time（显示 / 隐藏时间）</td><td>每行前显示毫秒级时间戳。</td></tr>
                 <tr><td>Text view / HEX view（文本 / HEX 显示）</td><td>文本按“关于”窗口设置的收发编码解码；HEX 显示原始字节。</td></tr>
@@ -939,7 +939,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <table>
                 <tr><th>開關</th><th>作用</th></tr>
                 <tr><td>Paused / Live（已暫停 / 即時顯示）</td><td>暫停只停止刷新接收框，接收執行緒、位元組計數與「儲存資料」照常運作；標題旁顯示積壓的字元數，恢復後一次補齊。</td></tr>
-                <tr><td>Show sent / Hide sent（顯示 / 不顯示傳送）</td><td>開啟後自己傳送的資料也回顯在接收框，前綴 <code>[TX nB]</code> 或 <code>Sent=&gt; </code>。</td></tr>
+                <tr><td>Show sent / Hide sent（顯示 / 不顯示傳送）</td><td>開啟後自己傳送的資料也回顯在接收框，前綴 <code>[TX nB]</code> 或 <code>Sent=&gt; </code>。回顯內容跟隨接收區目前「文字 / HEX 顯示」方式：文字顯示時 HEX 傳送依目前收送編碼解碼為文字、文字傳送保留原輸入；HEX 顯示時統一依實際傳送位元組（含自動附加的 CRLF）顯示。</td></tr>
                 <tr><td>Save data / Don't save（儲存 / 不儲存資料）</td><td>把接收框內容寫入程式目錄 <code>Data</code> 資料夾，檔名 <code>yyyy-MM-dd_HH-mm-ss.txt</code>；同時把原始位元組流寫入 <code>Raw_日期時間.bin</code>（不含方向與時間，包含輪詢應答與檔案協議 ACK）。</td></tr>
                 <tr><td>Show time / Hide time（顯示 / 隱藏時間）</td><td>每行前顯示毫秒級時間戳。</td></tr>
                 <tr><td>Text view / HEX view（文字 / HEX 顯示）</td><td>文字依「關於」視窗設定的收送編碼解碼；HEX 顯示原始位元組。</td></tr>
@@ -1737,7 +1737,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <table>
                 <tr><th>Toggle</th><th>Effect</th></tr>
                 <tr><td>Paused / Live</td><td>Pausing only stops refreshing the receive box; the reader thread, byte counters and <strong>Save data</strong> keep running. The title shows the buffered character count, flushed in one go on resume.</td></tr>
-                <tr><td>Show sent / Hide sent</td><td>When on, data you send is echoed in the receive box with the <code>[TX nB]</code> or <code>Sent=&gt; </code> prefix.</td></tr>
+                <tr><td>Show sent / Hide sent</td><td>When on, data you send is echoed in the receive box with the <code>[TX nB]</code> or <code>Sent=&gt; </code> prefix. The echo follows the receive area's current Text / HEX view: in Text view a HEX send is decoded with the I/O encoding and a text send keeps the original input; in HEX view the actual sent bytes (including an appended CRLF) are shown.</td></tr>
                 <tr><td>Save data / Don't save</td><td>Writes the receive box to the <code>Data</code> folder next to the program as <code>yyyy-MM-dd_HH-mm-ss.txt</code>, and also stores the raw byte stream as <code>Raw_*.bin</code> (no direction or timestamps; includes polling replies and file-protocol ACKs).</td></tr>
                 <tr><td>Show time / Hide time</td><td>Prefixes every line with a millisecond timestamp.</td></tr>
                 <tr><td>Text view / HEX view</td><td>Text is decoded with the I/O encoding set in About; HEX shows raw bytes.</td></tr>
