@@ -219,8 +219,8 @@
             <h2 id="zh-s5">5. 数据校验</h2>
             <p>底部状态栏的 <strong>Checksum</strong>（校验计算）打开校验窗口。左侧选择校验类型，右侧输入数据，结果实时以 HEX / DEC / OCT / BIN 四种进制显示。</p>
             <figure>
-                <img src="assets/manual/checksum.png" alt="Checksum window with CRC-16/MODBUS result" loading="lazy" />
-                <figcaption>图 4：校验窗口。输入 <code>01 03 00 00 00 0A</code>，算法选 CRC-16/MODBUS，结果为 0xCDC5（HEX 显示 <code>CD C5</code>，DEC 52677）。</figcaption>
+                <img src="assets/manual/checksum.png" alt="Checksum window with MOD-11 result" loading="lazy" />
+                <figcaption>图 4：校验窗口。左侧校验类型选 MOD-11，算法为 ISO 7064 MOD 11-2；以文本输入 <code>0794</code>（4 字节），结果为校验字符 0（HEX 显示 <code>30</code>，DEC 48），输入框下方同时标出“校验字符：0”。</figcaption>
             </figure>
 
             <h3>5.1 算法与参数</h3>
@@ -230,6 +230,7 @@
                 <tr><td>BCC (XOR)</td><td>8 位异或、8 位异或取反</td><td>所有字节逐字节异或</td></tr>
                 <tr><td>CRC</td><td>CRC-8、CRC-8/MAXIM、CRC-16/MODBUS、CRC-16/IBM(ARC)、CRC-16/CCITT-FALSE、CRC-16/XMODEM、CRC-16/X25、CRC-16/DNP、CRC-32(ISO-HDLC)</td><td>下拉框下方会显示当前算法的宽度、多项式、初值与结果异或值</td></tr>
                 <tr><td>LRC</td><td>LRC-8（Modbus ASCII）、LRC-16</td><td>取累加和的补码，按位宽截断</td></tr>
+                <tr><td>MOD-11</td><td>ISO 7064 MOD 11-2</td><td>数据须为十进制数字，输出 1 位校验字符（0～9，10 记作 <code>X</code>）</td></tr>
             </table>
 
             <h3>5.2 一组可核对的结果</h3>
@@ -247,11 +248,19 @@
                 <tr><td>LRC-16</td><td><code>FF F2</code></td><td></td></tr>
                 <tr><td>CRC-16/MODBUS</td><td><code>CD C5</code></td><td>数值 0xCDC5；追加到报文末尾时按低字节在前写成 <code>C5 CD</code></td></tr>
             </table>
+            <p>MOD-11 不是按字节求和，而是按 ISO 7064 MOD 11-2（纯系统）逐位递推：<code>check = (2 × check + digit) mod 11</code>（初值 0），最后取 <code>校验字符 = (1 − 2 × check) mod 11</code>，取值 0～9，10 记作 <code>X</code>。可用下面的公开向量核对：</p>
+            <table>
+                <tr><th>输入</th><th>形式</th><th>结果</th><th>说明</th></tr>
+                <tr><td>文本 <code>0794</code> / HEX <code>30 37 39 34</code></td><td>ASCII 数字</td><td><code>30</code>（DEC 48，校验字符 <code>0</code>）</td><td>与图 4 一致；文本输入会先按收发编码转成 <code>30 37 39 34</code></td></tr>
+                <tr><td>文本 <code>079</code> / HEX <code>30 37 39</code></td><td>ASCII 数字</td><td><code>58</code>（DEC 88，校验字符 <code>X</code>）</td><td>校验字符为 10 时写作 <code>X</code></td></tr>
+                <tr><td>HEX <code>00 07 09</code></td><td>数字字节</td><td><code>0A</code>（DEC 10，校验字符 <code>X</code>）</td><td>原始数字字节输入按数字值输出，10 就是 <code>0x0A</code></td></tr>
+            </table>
 
             <h3>5.3 输入、字节序与转换</h3>
             <ul>
                 <li><strong>HEX input / Text input</strong>：HEX 允许空格、逗号、分号分隔与 <code>0x</code> 前缀；文本按“关于”窗口里的收发编码（UTF-8 / GBK / ASCII）参与计算。</li>
                 <li><strong>Low byte first（小端）</strong>：只影响 HEX 结果的排列，方便直接粘贴到指令末尾；DEC / OCT / BIN 仍显示原值。单字节算法没有字节序概念，选项会自动禁用。</li>
+                <li><strong>MOD-11 的输入与输出</strong>：文本输入只能包含数字 <code>0</code>～<code>9</code>（空格、字母、符号都会被拒绝）；HEX 输入有两种等价写法——ASCII 数字字节 <code>30</code>～<code>39</code>，或原始数字字节 <code>00</code>～<code>09</code>，两种写法不能混用，也不能出现其他字节，否则结果清空并在输入框下方提示原因。输出跟随输入形式：ASCII 数字输入返回校验字符的 ASCII 字节（<code>0</code>～<code>9</code> 即 <code>30</code>～<code>39</code>，<code>X</code> 即 <code>58</code>）；原始数字字节输入返回数字值 <code>00</code>～<code>0A</code>（10 即校验字符 X）。输入框下方的状态行末尾同时显示校验字符（如 <code>校验字符：0</code>），可直接抄写。</li>
                 <li><strong>Import</strong>（导入）：把主窗口“单条数据”发送框的内容与文本 / HEX 状态导入本窗口；<strong>Send to Main</strong>（发送到主窗口）把输入与模式填回发送框。</li>
                 <li><strong>HEX→BIN</strong>：把当前 HEX 输入保存为二进制文件；<strong>BIN→HEX</strong>：选择二进制文件（上限 256 KB）并把 HEX 填进输入框。</li>
                 <li>每个结果右侧都有 <strong>Copy</strong>（复制），另有 <strong>Copy All</strong>（复制全部）。</li>
@@ -353,7 +362,7 @@
             <p>字节形式的帧按 <strong>帧头 + 长度字段（可选）+ 数据区 + 校验（可选）+ 帧尾（可选）</strong> 排列，所有结构值都以 HEX 填写。</p>
             <figure>
                 <img src="assets/manual/protocol-editor.png" alt="Custom protocol editor for a byte protocol" loading="lazy" />
-                <figcaption>图 8：字节协议的编辑窗口。帧头 <code>11 03</code>，长度方式“From Length Field”（长度字段 1 字节、大端、修正 0），三个字段从数据区偏移 0 / 2 / 4 读取；校验与曲线设置在同一窗口下方。</figcaption>
+                <figcaption>图 8：字节协议的编辑窗口。Data Format 为 Bytes (HEX)，帧头 <code>AA 55</code>、帧尾 <code>0D 0A</code>，长度方式 Fixed（0，由帧尾定帧）；校验启用 MOD 11-2（ISO 7064），三个字段（uint8 / uint16 / ascii）位于偏移 0 / 1 / 3，右侧 Curve 与 Big-endian 均完整显示不换行。</figcaption>
             </figure>
 
             <h4>帧结构与长度</h4>
@@ -371,9 +380,10 @@
 
             <h4>校验</h4>
             <ul>
-                <li>可选算法：8 位累加和（Sum8）、8 位异或（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32。</li>
+                <li>可选算法：8 位累加和（Sum8）、8 位异或（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32，以及 MOD 11-2（ISO 7064）。</li>
                 <li><strong>Include header in checksum</strong>（校验是否包含帧头）；<strong>Checksum Byte Order</strong>（校验值在帧中的字节序），Modbus 类协议通常是低字节在前。</li>
-                <li>校验值位于数据区之后、帧尾之前；解析时不一致会给出 “Checksum failed …: computed 0x…, frame 0x…”。</li>
+                <li><strong>MOD 11-2（ISO 7064）</strong>：校验位固定 1 字节，参与校验的字节必须全部是十进制数字——ASCII 数字 <code>30</code>～<code>39</code> 输出 ASCII 校验字符（<code>30</code>～<code>39</code> / <code>58</code>），原始数字值 <code>00</code>～<code>09</code> 输出 <code>00</code>～<code>0A</code>（10 即 X），两种形式不能混用；勾选 Include header 时帧头也必须是数字。字节序对单字节校验位没有影响；数据含非数字会报 “MOD 11-2 accepts digits 0-9 only …”。</li>
+                <li>校验值位于数据区之后、帧尾之前；解析时不一致，普通算法给出 “Checksum failed …: computed 0x…, frame 0x…”，MOD 11-2 给出 “Check failed (MOD 11-2 (ISO 7064)): computed check character X, frame Y”。</li>
             </ul>
 
             <h4>字段类型</h4>
@@ -412,7 +422,7 @@
                 <tr><td>Separators（分隔符）</td><td>默认 <code>,;|\t</code>（逗号、分号、竖线、制表符）。直接输入空格即按空格切分：连续空格按一个处理，首尾空格不产生空项。</td></tr>
                 <tr><td>Field Offset（文本）</td><td>填“第几个分割项”，从 0 开始。例如第 3 项填 2。</td></tr>
                 <tr><td>Field key（字段头）</td><td>可选，如 <code>temp:</code>。填了字段头就按关键字取值（跳过 <code>:</code> <code>=</code> 与空格），不再按分割项；同一协议里所有字段必须统一用字段头或统一用序号，混用会拒绝生成。</td></tr>
-                <tr><td>文本校验</td><td>勾选校验后，帧尾之前用 <code>*</code> 分隔十六进制校验值（不足位数补 0）。默认校验范围是 <code>*</code> 之前的数据区，可勾选把帧头也算进去。</td></tr>
+                <tr><td>文本校验</td><td>勾选校验后，帧尾之前用 <code>*</code> 分隔校验值：普通算法写十六进制（不足位数补 0）；MOD 11-2（ISO 7064）在 <code>*</code> 后追加 1 位校验字符（<code>0</code>～<code>9</code> 或 <code>X</code>，解析时不区分大小写）。默认校验范围是 <code>*</code> 之前的数据区，可勾选把帧头也算进去。</td></tr>
             </table>
 
             <h4>示例一：CSV 行</h4>
@@ -425,6 +435,11 @@
             <pre><code>WX,ST01,23.5,41.2,1013.2*3E</code></pre>
             <p>如果勾选“包含帧头”，则范围变成 <code>WX,ST01,23.5,41.2,1013.2</code>，累加和为 <code>0x19</code>，帧尾应为 <code>*19</code>。NMEA 语句的 <code>*47</code> 属于同一类写法（异或校验、不含 <code>$</code>）：把 <code>$GPGGA,</code> 作为帧头、校验范围不含帧头、算法选 Xor8，<code>*</code> 之前数据区的异或值正好是 <code>47</code>。</p>
 
+            <h4>示例三：带 MOD 11-2 校验的文本帧</h4>
+            <p>协议 Header <code>ID</code>、Tail 空、字段 Digits（ascii，序号 0）；勾选校验并选择 MOD 11-2（ISO 7064）、不包含帧头。帧内数字 <code>0794</code> 的校验字符为 <code>0</code>，组出的帧为 <code>ID0794*0</code>；把字段值换成 <code>079</code> 时校验字符为 <code>X</code>，帧为 <code>ID079*X</code>。解析时 <code>*</code> 后的 1 位字符直接与计算结果比较，写成小写 <code>*x</code> 也能识别。</p>
+            <pre><code>ID0794*0
+ID079*X</code></pre>
+
             <h3>8.4 解析失败的常见提示</h3>
             <table>
                 <tr><th>提示</th><th>原因</th><th>处理</th></tr>
@@ -432,6 +447,9 @@
                 <tr><td>Length field position … exceeds the … limit</td><td>长度字段偏移过大</td><td>确认偏移是相对帧头结束位置</td></tr>
                 <tr><td>Abnormal length value (raw …, adjusted …)</td><td>读到的长度值不合理，多半是帧头错位</td><td>检查帧头是否唯一、是否漏掉前置字节</td></tr>
                 <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>校验范围或算法不对</td><td>确认是否包含帧头、字节序、算法变体</td></tr>
+                <tr><td>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</td><td>文本帧或字节帧里的 MOD 11-2 校验字符与计算值不一致</td><td>确认校验范围是否包含帧头、参与校验的数据是否全为数字；普通算法仍提示 Checksum failed …</td></tr>
+                <tr><td>MOD 11-2 accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>参与 MOD 11-2 校验的数据含非数字字节，或混用了 ASCII 数字与原始数字字节</td><td>只保留十进制数字，并统一一种字节形式；帧头参与校验时帧头也必须是数字</td></tr>
+                <tr><td>No *check character found before the tail (MOD 11-2 (ISO 7064) needs one digit 0-9 or X)</td><td>文本协议启用了 MOD 11-2 校验但帧里没有 <code>*</code></td><td>补上 <code>*0</code> 或 <code>*X</code> 这类校验字符，或关闭校验</td></tr>
                 <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>字段偏移 + 长度超过数据区</td><td>调整偏移或长度方式</td></tr>
                 <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>文本序号超出实际分割项</td><td>检查分隔符与序号</td></tr>
                 <tr><td>No *XX checksum found before the tail</td><td>文本协议启用了校验但帧里没有 <code>*</code></td><td>补上 <code>*校验</code> 或关闭校验</td></tr>
@@ -588,6 +606,7 @@
                 <tr><td><code>rep(s, n)</code></td><td>文本、次数</td><td>重复 n 次（n 限制在 0～1000，结果不超过 100000 字符）</td></tr>
                 <tr><td><code>crc16(hex)</code></td><td>HEX 字符串</td><td>CRC-16/MODBUS，返回低字节在前的大写 HEX，如 <code>C5 CD</code></td></tr>
                 <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX 字符串</td><td>单字节异或 / 累加和，返回两位大写 HEX</td></tr>
+                <tr><td><code>mod11(text)</code></td><td>十进制数字文本</td><td>ISO 7064 MOD 11-2 校验字符（<code>0</code>～<code>9</code> 或 <code>X</code>）；输入含非数字字符时报错</td></tr>
                 <tr><td><code>rand(a, b)</code></td><td>整数 a、b</td><td>[a, b] 内随机整数</td></tr>
                 <tr><td><code>now()</code></td><td>无</td><td>当前 Unix 毫秒时间戳</td></tr>
                 <tr><td><code>getv(key)</code></td><td>键名</td><td>读取跨触发保存的状态变量，默认 0</td></tr>
@@ -620,7 +639,13 @@ log "len=" + str(rxlen) + " hex=" + subhex(rxhex, 0, 4)</code></pre>
             <pre><code>let v = rand(2000, 3000)
 let h = str(v)
 sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
-            <p>每次触发取一个随机数，转成文本再 <code>hex()</code> 成 HEX 后拼进自定义帧。注意 <code>crc16</code> / <code>xor</code> / <code>sum</code> 只接受 HEX 字符串，可直接对拼接好的十六进制串求校验。</p>
+            <p>每次触发取一个随机数，转成文本再 <code>hex()</code> 成 HEX 后拼进自定义帧。注意 <code>crc16</code> / <code>xor</code> / <code>sum</code> 只接受 HEX 字符串，可直接对拼接好的十六进制串求校验；<code>mod11()</code> 则接受十进制数字文本，返回 1 位校验字符（0～9 或 X）。</p>
+
+            <h4>示例四：MOD 11-2 校验字符</h4>
+            <pre><code>let c = mod11(rx)
+log "check=" + c
+send "ID" + rx + c</code></pre>
+            <p>收到纯数字文本（如 <code>0794</code>）时，<code>mod11()</code> 返回其校验字符（<code>0794</code> 得到 <code>0</code>，<code>079</code> 得到 <code>X</code>），再拼到回复末尾发送；输入含非数字字符会出现 <code>Script error: Line n: MOD 11-2 accepts digits 0-9 only …</code>。</p>
 
             <h2 id="zh-s11">11. 数据回放</h2>
             <p>自定义协议窗口右上角的 <strong>Data Replay</strong>（数据回放）把接收区保存到 <code>Data</code> 目录的日志按原始时间间隔重放，用于离线复现现场问题，也可以把回放的帧经当前连接真实发出去模拟设备。</p>
@@ -744,6 +769,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <li><strong>AT+CSQ / AT+GMR</strong>：SIMCom SIM800 系列 AT 指令手册示例，应答 <code>+CSQ: 22,99</code> 与 <code>Revision:1418B05SIM800L24</code>，返回 <code>OK</code>。</li>
                 <li><strong>$GPGGA / $GPRMC</strong>：NMEA 0183 公开文档中的定位语句示例，<code>*47</code> 与 <code>*6A</code> 为异或校验（不含 <code>$</code>）。</li>
                 <li><strong>11 03 00 6B 00 03 / 11 03 06 AE 41 56 52 43 40 49 AD</strong>：Modbus 应用协议规范中的读保持寄存器请求与响应示例（从站 0x11，起始地址 107，数量 3）。</li>
+                <li><strong>MOD 11-2（ISO 7064）</strong>：ISO/IEC 7064 标准中的纯系统 MOD 11-2；文中的 <code>0794 → 0</code>、<code>079 → X</code> 与公开实现 python-stdnum 文档中的示例一致。</li>
                 <li>其余自定义协议、文本协议、脚本与回放示例均为按公开规则构造的演示数据，不对应任何真实设备。</li>
             </ul>
 
@@ -954,8 +980,8 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <h2 id="tw-s5">5. 資料檢查碼</h2>
             <p>底部狀態列的 <strong>Checksum</strong>（檢查碼計算）開啟檢查碼視窗。左側選擇類型，右側輸入資料，結果即時以 HEX / DEC / OCT / BIN 四種進位顯示。</p>
             <figure>
-                <img src="assets/manual/checksum.png" alt="Checksum window with CRC-16/MODBUS result" loading="lazy" />
-                <figcaption>圖 4：檢查碼視窗。輸入 <code>01 03 00 00 00 0A</code>，演算法選 CRC-16/MODBUS，結果為 0xCDC5（HEX 顯示 <code>CD C5</code>，DEC 52677）。</figcaption>
+                <img src="assets/manual/checksum.png" alt="Checksum window with MOD-11 result" loading="lazy" />
+                <figcaption>圖 4：檢查碼視窗。左側檢查碼類型選 MOD-11，演算法為 ISO 7064 MOD 11-2；以文字輸入 <code>0794</code>（4 位元組），結果為檢查字元 0（HEX 顯示 <code>30</code>，DEC 48），輸入框下方同時標出「檢查字元：0」。</figcaption>
             </figure>
 
             <h3>5.1 演算法與參數</h3>
@@ -965,6 +991,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>BCC (XOR)</td><td>8 位 XOR、8 位 XOR 取反</td><td>所有位元組逐位元組 XOR</td></tr>
                 <tr><td>CRC</td><td>CRC-8、CRC-8/MAXIM、CRC-16/MODBUS、CRC-16/IBM(ARC)、CRC-16/CCITT-FALSE、CRC-16/XMODEM、CRC-16/X25、CRC-16/DNP、CRC-32(ISO-HDLC)</td><td>下拉選單下方會顯示目前演算法的寬度、多項式、初值與結果異或值</td></tr>
                 <tr><td>LRC</td><td>LRC-8（Modbus ASCII）、LRC-16</td><td>取累加和的補數，依位寬截斷</td></tr>
+                <tr><td>MOD-11</td><td>ISO 7064 MOD 11-2</td><td>資料須為十進位數字，輸出 1 位檢查字元（0～9，10 記作 <code>X</code>）</td></tr>
             </table>
 
             <h3>5.2 一組可核對的結果</h3>
@@ -982,11 +1009,19 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>LRC-16</td><td><code>FF F2</code></td><td></td></tr>
                 <tr><td>CRC-16/MODBUS</td><td><code>CD C5</code></td><td>數值 0xCDC5；附加到報文末尾時依低位元組在前寫成 <code>C5 CD</code></td></tr>
             </table>
+            <p>MOD-11 不是按位元組求和，而是依 ISO 7064 MOD 11-2（純系統）逐位遞推：<code>check = (2 × check + digit) mod 11</code>（初值 0），最後取 <code>檢查字元 = (1 − 2 × check) mod 11</code>，取值 0～9，10 記作 <code>X</code>。可用下面的公開向量核對：</p>
+            <table>
+                <tr><th>輸入</th><th>形式</th><th>結果</th><th>說明</th></tr>
+                <tr><td>文字 <code>0794</code> / HEX <code>30 37 39 34</code></td><td>ASCII 數字</td><td><code>30</code>（DEC 48，檢查字元 <code>0</code>）</td><td>與圖 4 一致；文字輸入會先依收送編碼轉成 <code>30 37 39 34</code></td></tr>
+                <tr><td>文字 <code>079</code> / HEX <code>30 37 39</code></td><td>ASCII 數字</td><td><code>58</code>（DEC 88，檢查字元 <code>X</code>）</td><td>檢查字元為 10 時寫作 <code>X</code></td></tr>
+                <tr><td>HEX <code>00 07 09</code></td><td>數字位元組</td><td><code>0A</code>（DEC 10，檢查字元 <code>X</code>）</td><td>原始數字位元組輸入依數字值輸出，10 就是 <code>0x0A</code></td></tr>
+            </table>
 
             <h3>5.3 輸入、位元組序與轉換</h3>
             <ul>
                 <li><strong>HEX input / Text input</strong>：HEX 允許空格、逗號、分號分隔與 <code>0x</code> 前綴；文字依「關於」視窗裡的收送編碼（UTF-8 / GBK / ASCII）參與計算。</li>
                 <li><strong>Low byte first（小端）</strong>：只影響 HEX 結果的排列，方便直接貼到指令末尾；DEC / OCT / BIN 仍顯示原值。單位元組演算法沒有位元組序概念，選項會自動停用。</li>
+                <li><strong>MOD-11 的輸入與輸出</strong>：文字輸入只能包含數字 <code>0</code>～<code>9</code>（空格、字母、符號都會被拒絕）；HEX 輸入有兩種等價寫法——ASCII 數字位元組 <code>30</code>～<code>39</code>，或原始數字位元組 <code>00</code>～<code>09</code>，兩種寫法不能混用，也不能出現其他位元組，否則結果清空並在輸入框下方提示原因。輸出跟隨輸入形式：ASCII 數字輸入傳回檢查字元的 ASCII 位元組（<code>0</code>～<code>9</code> 即 <code>30</code>～<code>39</code>，<code>X</code> 即 <code>58</code>）；原始數字位元組輸入傳回數字值 <code>00</code>～<code>0A</code>（10 即檢查字元 X）。輸入框下方的狀態行末尾同時顯示檢查字元（如 <code>檢查字元：0</code>），可直接抄寫。</li>
                 <li><strong>Import</strong>（匯入）：把主視窗「單筆資料」傳送框的內容與文字 / HEX 狀態匯入本視窗；<strong>Send to Main</strong>（傳送到主視窗）把輸入與模式填回傳送框。</li>
                 <li><strong>HEX→BIN</strong>：把目前 HEX 輸入儲存為二進位檔；<strong>BIN→HEX</strong>：選擇二進位檔（上限 256 KB）並把 HEX 填進輸入框。</li>
                 <li>每個結果右側都有 <strong>Copy</strong>（複製），另有 <strong>Copy All</strong>（複製全部）。</li>
@@ -1088,7 +1123,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <p>位元組形式的幀依 <strong>幀頭 + 長度欄位（可選）+ 資料區 + 檢查碼（可選）+ 幀尾（可選）</strong> 排列，所有結構值都以 HEX 填寫。</p>
             <figure>
                 <img src="assets/manual/protocol-editor.png" alt="Custom protocol editor for a byte protocol" loading="lazy" />
-                <figcaption>圖 8：位元組協議的編輯視窗。幀頭 <code>11 03</code>，長度方式「From Length Field」（長度欄位 1 位元組、大端、修正 0），三個欄位從資料區位移 0 / 2 / 4 讀取；檢查碼與曲線設定在同一視窗下方。</figcaption>
+                <figcaption>圖 8：位元組協議的編輯視窗。Data Format 為 Bytes (HEX)，幀頭 <code>AA 55</code>、幀尾 <code>0D 0A</code>，長度方式 Fixed（0，由幀尾定幀）；檢查碼啟用 MOD 11-2（ISO 7064），三個欄位（uint8 / uint16 / ascii）位於位移 0 / 1 / 3，右側 Curve 與 Big-endian 均完整顯示不換行。</figcaption>
             </figure>
 
             <h4>幀結構與長度</h4>
@@ -1106,9 +1141,10 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
 
             <h4>檢查碼</h4>
             <ul>
-                <li>可選演算法：8 位累加和（Sum8）、8 位 XOR（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32。</li>
+                <li>可選演算法：8 位累加和（Sum8）、8 位 XOR（Xor8 / BCC）、CRC-8（0x07）、16 位累加和（Sum16）、CRC-16/MODBUS、CRC-16/CCITT-FALSE、CRC-32，以及 MOD 11-2（ISO 7064）。</li>
                 <li><strong>Include header in checksum</strong>（檢查碼是否包含幀頭）；<strong>Checksum Byte Order</strong>（檢查碼在幀中的位元組序），Modbus 類協議通常是低位元組在前。</li>
-                <li>檢查碼位於資料區之後、幀尾之前；解析時不一致會給出「Checksum failed …: computed 0x…, frame 0x…」。</li>
+                <li><strong>MOD 11-2（ISO 7064）</strong>：檢查位固定 1 位元組，參與檢查的位元組必須全部是十進位數字——ASCII 數字 <code>30</code>～<code>39</code> 輸出 ASCII 檢查字元（<code>30</code>～<code>39</code> / <code>58</code>），原始數字值 <code>00</code>～<code>09</code> 輸出 <code>00</code>～<code>0A</code>（10 即 X），兩種形式不能混用；勾選 Include header 時幀頭也必須是數字。位元組序對單位元組檢查位沒有影響；資料含非數字會報「MOD 11-2 accepts digits 0-9 only …」。</li>
+                <li>檢查碼位於資料區之後、幀尾之前；解析時不一致，一般演算法給出「Checksum failed …: computed 0x…, frame 0x…」，MOD 11-2 給出「Check failed (MOD 11-2 (ISO 7064)): computed check character X, frame Y」。</li>
             </ul>
 
             <h4>欄位類型</h4>
@@ -1147,7 +1183,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>Separators（分隔字元）</td><td>預設 <code>,;|\t</code>（逗號、分號、垂直線、定位字元）。直接輸入空格即依空格切分：連續空格視為一個，首尾空格不產生空項。</td></tr>
                 <tr><td>Field Offset（文字）</td><td>填「第幾個分割項」，從 0 開始。例如第 3 項填 2。</td></tr>
                 <tr><td>Field key（欄位頭）</td><td>可選，如 <code>temp:</code>。填了欄位頭就依關鍵字取值（跳過 <code>:</code> <code>=</code> 與空格），不再依分割項；同一協議裡所有欄位必須統一用欄位頭或統一用序號，混用會拒絕產生。</td></tr>
-                <tr><td>文字檢查碼</td><td>勾選檢查碼後，幀尾之前用 <code>*</code> 分隔十六進位檢查碼（位數不足補 0）。預設檢查範圍是 <code>*</code> 之前的資料區，可勾選把幀頭也算進去。</td></tr>
+                <tr><td>文字檢查碼</td><td>勾選檢查碼後，幀尾之前用 <code>*</code> 分隔檢查值：一般演算法寫十六進位（位數不足補 0）；MOD 11-2（ISO 7064）在 <code>*</code> 後附加 1 位檢查字元（<code>0</code>～<code>9</code> 或 <code>X</code>，解析時不分大小寫）。預設檢查範圍是 <code>*</code> 之前的資料區，可勾選把幀頭也算進去。</td></tr>
             </table>
 
             <h4>範例一：CSV 行</h4>
@@ -1160,6 +1196,11 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <pre><code>WX,ST01,23.5,41.2,1013.2*3E</code></pre>
             <p>如果勾選「包含幀頭」，則範圍變成 <code>WX,ST01,23.5,41.2,1013.2</code>，累加和為 <code>0x19</code>，幀尾應為 <code>*19</code>。NMEA 語句的 <code>*47</code> 屬於同一類寫法（XOR 檢查碼、不含 <code>$</code>）：把 <code>$GPGGA,</code> 當作幀頭、檢查範圍不含幀頭、演算法選 Xor8，<code>*</code> 之前資料區的 XOR 值正好是 <code>47</code>。</p>
 
+            <h4>範例三：帶 MOD 11-2 檢查碼的文字幀</h4>
+            <p>協議 Header <code>ID</code>、Tail 空、欄位 Digits（ascii，序號 0）；勾選檢查碼並選擇 MOD 11-2（ISO 7064）、不包含幀頭。幀內數字 <code>0794</code> 的檢查字元為 <code>0</code>，組出的幀為 <code>ID0794*0</code>；把欄位值換成 <code>079</code> 時檢查字元為 <code>X</code>，幀為 <code>ID079*X</code>。解析時 <code>*</code> 後的 1 位字元直接與計算結果比較，寫成小寫 <code>*x</code> 也能識別。</p>
+            <pre><code>ID0794*0
+ID079*X</code></pre>
+
             <h3>8.4 解析失敗的常見提示</h3>
             <table>
                 <tr><th>提示</th><th>原因</th><th>處理</th></tr>
@@ -1167,6 +1208,9 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>Length field position … exceeds the … limit</td><td>長度欄位位移過大</td><td>確認位移是相對幀頭結束位置</td></tr>
                 <tr><td>Abnormal length value (raw …, adjusted …)</td><td>讀到的長度值不合理，多半是幀頭錯位</td><td>檢查幀頭是否唯一、是否漏掉前置位元組</td></tr>
                 <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>檢查範圍或演算法不對</td><td>確認是否包含幀頭、位元組序、演算法變體</td></tr>
+                <tr><td>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</td><td>文字幀或位元組幀裡的 MOD 11-2 檢查字元與計算值不一致</td><td>確認檢查範圍是否包含幀頭、參與檢查的資料是否全為數字；一般演算法仍提示 Checksum failed …</td></tr>
+                <tr><td>MOD 11-2 accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>參與 MOD 11-2 檢查的資料含非數字位元組，或混用了 ASCII 數字與原始數字位元組</td><td>只保留十進位數字，並統一一種位元組形式；幀頭參與檢查時幀頭也必須是數字</td></tr>
+                <tr><td>No *check character found before the tail (MOD 11-2 (ISO 7064) needs one digit 0-9 or X)</td><td>文字協議啟用了 MOD 11-2 檢查碼但幀裡沒有 <code>*</code></td><td>補上 <code>*0</code> 或 <code>*X</code> 這類檢查字元，或關閉檢查碼</td></tr>
                 <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>欄位位移 + 長度超過資料區</td><td>調整位移或長度方式</td></tr>
                 <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>文字序號超出實際分割項</td><td>檢查分隔字元與序號</td></tr>
                 <tr><td>No *XX checksum found before the tail</td><td>文字協議啟用了檢查碼但幀裡沒有 <code>*</code></td><td>補上 <code>*檢查碼</code> 或關閉檢查碼</td></tr>
@@ -1323,6 +1367,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td><code>rep(s, n)</code></td><td>文字、次數</td><td>重複 n 次（n 限制在 0～1000，結果不超過 100000 字元）</td></tr>
                 <tr><td><code>crc16(hex)</code></td><td>HEX 字串</td><td>CRC-16/MODBUS，傳回低位元組在前的大寫 HEX，如 <code>C5 CD</code></td></tr>
                 <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX 字串</td><td>單位元組 XOR / 累加和，傳回兩位大寫 HEX</td></tr>
+                <tr><td><code>mod11(text)</code></td><td>十進位數字文字</td><td>ISO 7064 MOD 11-2 檢查字元（<code>0</code>～<code>9</code> 或 <code>X</code>）；輸入含非數字字元時報錯</td></tr>
                 <tr><td><code>rand(a, b)</code></td><td>整數 a、b</td><td>[a, b] 內隨機整數</td></tr>
                 <tr><td><code>now()</code></td><td>無</td><td>目前 Unix 毫秒時間戳</td></tr>
                 <tr><td><code>getv(key)</code></td><td>鍵名</td><td>讀取跨觸發儲存的狀態變數，預設 0</td></tr>
@@ -1355,7 +1400,13 @@ log "len=" + str(rxlen) + " hex=" + subhex(rxhex, 0, 4)</code></pre>
             <pre><code>let v = rand(2000, 3000)
 let h = str(v)
 sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
-            <p>每次觸發取一個隨機數，轉成文字再 <code>hex()</code> 成 HEX 後拼進自訂幀。注意 <code>crc16</code> / <code>xor</code> / <code>sum</code> 只接受 HEX 字串，可直接對拼接好的十六進位串求檢查碼。</p>
+            <p>每次觸發取一個隨機數，轉成文字再 <code>hex()</code> 成 HEX 後拼進自訂幀。注意 <code>crc16</code> / <code>xor</code> / <code>sum</code> 只接受 HEX 字串，可直接對拼接好的十六進位串求檢查碼；<code>mod11()</code> 則接受十進位數字文字，傳回 1 位檢查字元（0～9 或 X）。</p>
+
+            <h4>範例四：MOD 11-2 檢查字元</h4>
+            <pre><code>let c = mod11(rx)
+log "check=" + c
+send "ID" + rx + c</code></pre>
+            <p>收到純數字文字（如 <code>0794</code>）時，<code>mod11()</code> 傳回其檢查字元（<code>0794</code> 得到 <code>0</code>，<code>079</code> 得到 <code>X</code>），再拼到回覆末尾傳送；輸入含非數字字元會出現 <code>Script error: Line n: MOD 11-2 accepts digits 0-9 only …</code>。</p>
 
             <h2 id="tw-s11">11. 資料回放</h2>
             <p>自訂協議視窗右上角的 <strong>Data Replay</strong>（資料回放）把接收區儲存到 <code>Data</code> 目錄的日誌依原始時間間隔重放，用於離線復現現場問題，也可以把回放的幀經目前連線真實發出去模擬裝置。</p>
@@ -1479,6 +1530,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <li><strong>AT+CSQ / AT+GMR</strong>：SIMCom SIM800 系列 AT 指令手冊範例，應答 <code>+CSQ: 22,99</code> 與 <code>Revision:1418B05SIM800L24</code>，傳回 <code>OK</code>。</li>
                 <li><strong>$GPGGA / $GPRMC</strong>：NMEA 0183 公開文件中的定位語句範例，<code>*47</code> 與 <code>*6A</code> 為 XOR 檢查碼（不含 <code>$</code>）。</li>
                 <li><strong>11 03 00 6B 00 03 / 11 03 06 AE 41 56 52 43 40 49 AD</strong>：Modbus 應用協議規範中的讀保持暫存器請求與回應範例（從站 0x11，起始位址 107，數量 3）。</li>
+                <li><strong>MOD 11-2（ISO 7064）</strong>：ISO/IEC 7064 標準中的純系統 MOD 11-2；文中的 <code>0794 → 0</code>、<code>079 → X</code> 與公開實作 python-stdnum 文件中的範例一致。</li>
                 <li>其餘自訂協議、文字協議、腳本與回放範例均為依公開規則構造的示範資料，不對應任何真實裝置。</li>
             </ul>
 
@@ -1689,8 +1741,8 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <h2 id="en-s5">5. Checksum</h2>
             <p><strong>Checksum</strong> in the status bar opens the checksum window. Pick the type on the left, type the data on the right, and the result updates live in HEX / DEC / OCT / BIN.</p>
             <figure>
-                <img src="assets/manual/checksum.png" alt="Checksum window with CRC-16/MODBUS result" loading="lazy" />
-                <figcaption>Figure 4: Checksum window. Input <code>01 03 00 00 00 0A</code> with CRC-16/MODBUS selected; result 0xCDC5 (HEX <code>CD C5</code>, DEC 52677).</figcaption>
+                <img src="assets/manual/checksum.png" alt="Checksum window with MOD-11 result" loading="lazy" />
+                <figcaption>Figure 4: Checksum window. Checksum type MOD-11 selected with the ISO 7064 MOD 11-2 algorithm; text input <code>0794</code> (4 bytes) gives check character 0 (HEX <code>30</code>, DEC 48), and the status line reports “check character: 0”.</figcaption>
             </figure>
 
             <h3>5.1 Algorithms</h3>
@@ -1700,6 +1752,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>BCC (XOR)</td><td>8-bit XOR, 8-bit inverted XOR</td><td>All bytes XORed together</td></tr>
                 <tr><td>CRC</td><td>CRC-8, CRC-8/MAXIM, CRC-16/MODBUS, CRC-16/IBM (ARC), CRC-16/CCITT-FALSE, CRC-16/XMODEM, CRC-16/X25, CRC-16/DNP, CRC-32 (ISO-HDLC)</td><td>The line under the selector shows width, polynomial, init and final XOR of the selected variant</td></tr>
                 <tr><td>LRC</td><td>LRC-8 (Modbus ASCII), LRC-16</td><td>Two's complement of the sum, truncated to the width</td></tr>
+                <tr><td>MOD-11</td><td>ISO 7064 MOD 11-2</td><td>Data must be decimal digits; outputs a one-character check digit (0–9, 10 written as <code>X</code>)</td></tr>
             </table>
 
             <h3>5.2 A set of results to verify against</h3>
@@ -1717,11 +1770,19 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>LRC-16</td><td><code>FF F2</code></td><td></td></tr>
                 <tr><td>CRC-16/MODBUS</td><td><code>CD C5</code></td><td>Value 0xCDC5; appended to a frame low byte first as <code>C5 CD</code></td></tr>
             </table>
+            <p>MOD-11 is not a byte sum: ISO 7064 MOD 11-2 (a pure system) folds digit by digit with <code>check = (2 × check + digit) mod 11</code> (starting from 0), and the check character is <code>(1 − 2 × check) mod 11</code>, giving 0–9 with 10 written as <code>X</code>. Public vectors to verify against:</p>
+            <table>
+                <tr><th>Input</th><th>Form</th><th>Result</th><th>Notes</th></tr>
+                <tr><td>Text <code>0794</code> / HEX <code>30 37 39 34</code></td><td>ASCII digits</td><td><code>30</code> (DEC 48, check character <code>0</code>)</td><td>Matches Figure 4; text input is encoded to <code>30 37 39 34</code> first</td></tr>
+                <tr><td>Text <code>079</code> / HEX <code>30 37 39</code></td><td>ASCII digits</td><td><code>58</code> (DEC 88, check character <code>X</code>)</td><td>A check value of 10 is written as <code>X</code></td></tr>
+                <tr><td>HEX <code>00 07 09</code></td><td>Raw digit bytes</td><td><code>0A</code> (DEC 10, check character <code>X</code>)</td><td>Raw digit input returns the value 0–10, so 10 is <code>0x0A</code></td></tr>
+            </table>
 
             <h3>5.3 Input, byte order and conversion</h3>
             <ul>
                 <li><strong>HEX input / Text input</strong>: HEX accepts spaces, commas, semicolons and <code>0x</code>; text is encoded with the I/O encoding from About (UTF-8 / GBK / ASCII).</li>
                 <li><strong>Low byte first</strong>: reorders the HEX result only, handy for pasting at the end of a frame; DEC / OCT / BIN still show the plain value. Single-byte algorithms have no byte order, so the option is disabled.</li>
+                <li><strong>MOD-11 input and output</strong>: text input may contain digits <code>0</code>–<code>9</code> only (spaces, letters and symbols are rejected). HEX input accepts two equivalent forms — ASCII digit bytes <code>30</code>–<code>39</code>, or raw digit bytes <code>00</code>–<code>09</code>; the forms cannot be mixed and no other byte is allowed, otherwise the result is cleared and the reason appears below the input. The output follows the input form: ASCII digits return the ASCII byte of the check character (digits <code>30</code>–<code>39</code>, <code>X</code> = <code>58</code>); raw digits return the value <code>00</code>–<code>0A</code> (10 meaning X). The status line under the input also ends with the check character (e.g. “check character: 0”) so it can be copied directly.</li>
                 <li><strong>Import</strong> copies the content and text/HEX mode from the main window's Single send box; <strong>Send to Main</strong> puts the current input and mode back into the send box.</li>
                 <li><strong>HEX→BIN</strong> saves the HEX input as a binary file; <strong>BIN→HEX</strong> loads a binary file (up to 256 KB) and fills its HEX into the input.</li>
                 <li>Each result has a <strong>Copy</strong> button, plus <strong>Copy All</strong>.</li>
@@ -1823,7 +1884,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <p>Byte frames are laid out as <strong>header + optional length field + data area + optional checksum + optional tail</strong>; every structural value is entered as HEX.</p>
             <figure>
                 <img src="assets/manual/protocol-editor.png" alt="Custom protocol editor for a byte protocol" loading="lazy" />
-                <figcaption>Figure 8: Byte protocol editor. Header <code>11 03</code>, length mode “From Length Field” (1 byte, big-endian, adjust 0), three fields read at data offsets 0 / 2 / 4; checksum and curve options sit further down in the same window.</figcaption>
+                <figcaption>Figure 8: Byte protocol editor. Data Format Bytes (HEX), header <code>AA 55</code>, tail <code>0D 0A</code>, length mode Fixed (0, terminated by the tail); the checksum is enabled with MOD 11-2 (ISO 7064), and the three fields (uint8 / uint16 / ascii) sit at offsets 0 / 1 / 3 with Curve and Big-endian shown in full without wrapping.</figcaption>
             </figure>
 
             <h4>Frame layout and length</h4>
@@ -1841,9 +1902,10 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
 
             <h4>Checksum</h4>
             <ul>
-                <li>Algorithms: 8-bit sum (Sum8), 8-bit XOR (Xor8 / BCC), CRC-8 (0x07), 16-bit sum (Sum16), CRC-16/MODBUS, CRC-16/CCITT-FALSE and CRC-32.</li>
+                <li>Algorithms: 8-bit sum (Sum8), 8-bit XOR (Xor8 / BCC), CRC-8 (0x07), 16-bit sum (Sum16), CRC-16/MODBUS, CRC-16/CCITT-FALSE, CRC-32 and MOD 11-2 (ISO 7064).</li>
                 <li><strong>Include header in checksum</strong> and <strong>Checksum Byte Order</strong>; Modbus-style protocols usually send the checksum low byte first.</li>
-                <li>The checksum sits after the data area and before the tail. A mismatch is reported as “Checksum failed …: computed 0x…, frame 0x…” when parsing.</li>
+                <li><strong>MOD 11-2 (ISO 7064)</strong>: the check digit is always 1 byte and every covered byte must be a decimal digit — ASCII digits <code>30</code>–<code>39</code> produce the ASCII check character (<code>30</code>–<code>39</code> / <code>58</code>), raw digit values <code>00</code>–<code>09</code> produce <code>00</code>–<code>0A</code> (10 meaning X); the two forms cannot be mixed, and with “Include header in checksum” the header must be numeric too. Byte order has no effect on a single-byte check digit; non-digit data is reported as “MOD 11-2 accepts digits 0-9 only …”.</li>
+                <li>The checksum sits after the data area and before the tail. On a mismatch, the usual algorithms report “Checksum failed …: computed 0x…, frame 0x…” while MOD 11-2 reports “Check failed (MOD 11-2 (ISO 7064)): computed check character X, frame Y”.</li>
             </ul>
 
             <h4>Field types</h4>
@@ -1882,7 +1944,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>Separators</td><td>Default <code>,;|\t</code> (comma, semicolon, pipe, tab). A space in the list splits on spaces: runs collapse and leading / trailing spaces produce no empty items.</td></tr>
                 <tr><td>Field Offset (text)</td><td>The split-item index, starting at 0 (the third item is 2).</td></tr>
                 <tr><td>Field key</td><td>Optional, e.g. <code>temp:</code>. With a key the value is taken by keyword (skipping <code>:</code>, <code>=</code> and spaces) instead of by index; a protocol must use keys for all fields or indices for all fields, mixing is rejected when generating.</td></tr>
-                <tr><td>Text checksum</td><td>When enabled, the hex checksum is separated by <code>*</code> before the tail (zero padded). By default it covers the data area before <code>*</code>; tick “include header” to cover the header as well.</td></tr>
+                <tr><td>Text checksum</td><td>When enabled, the check value is separated by <code>*</code> before the tail: the usual algorithms write hex (zero padded), while MOD 11-2 (ISO 7064) appends a single check character (<code>0</code>–<code>9</code> or <code>X</code>, parsed case-insensitively). By default it covers the data area before <code>*</code>; tick “include header” to cover the header as well.</td></tr>
             </table>
 
             <h4>Example 1: CSV line</h4>
@@ -1895,6 +1957,11 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
             <pre><code>WX,ST01,23.5,41.2,1013.2*3E</code></pre>
             <p>With “include header” the range becomes <code>WX,ST01,23.5,41.2,1013.2</code> with sum <code>0x19</code>, so the trailer would be <code>*19</code>. NMEA's <code>*47</code> works the same way (XOR checksum that excludes <code>$</code>): use <code>$GPGGA,</code> as the header, leave “include header” off and select Xor8 — the XOR of the data area before <code>*</code> is exactly <code>47</code>.</p>
 
+            <h4>Example 3: text frame with MOD 11-2</h4>
+            <p>Protocol: Header <code>ID</code>, empty tail, field Digits (ascii, index 0); enable the checksum, choose MOD 11-2 (ISO 7064) and leave the header out. The digits <code>0794</code> have check character <code>0</code>, so the frame is <code>ID0794*0</code>; with field value <code>079</code> the check character is <code>X</code> and the frame is <code>ID079*X</code>. When parsing, the single character after <code>*</code> is compared with the computed one, and lowercase <code>*x</code> is accepted too.</p>
+            <pre><code>ID0794*0
+ID079*X</code></pre>
+
             <h3>8.4 Common parse errors</h3>
             <table>
                 <tr><th>Message</th><th>Cause</th><th>Fix</th></tr>
@@ -1902,6 +1969,9 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td>Length field position … exceeds the … limit</td><td>The length field offset is too large</td><td>Remember the offset is measured from the end of the header</td></tr>
                 <tr><td>Abnormal length value (raw …, adjusted …)</td><td>An implausible length was read, usually a false header match</td><td>Check the header is unique and no leading byte is missing</td></tr>
                 <tr><td>Checksum failed (…): computed 0x…, frame 0x…</td><td>Wrong range or algorithm</td><td>Check include-header, byte order and the algorithm variant</td></tr>
+                <tr><td>Check failed (MOD 11-2 (ISO 7064)): computed check character 0, frame 1</td><td>The MOD 11-2 check character in a text or byte frame differs from the computed one</td><td>Check whether the header is included and the covered data is digits only; other algorithms still report Checksum failed …</td></tr>
+                <tr><td>MOD 11-2 accepts digits 0-9 only (ASCII 0x30-0x39 or raw 0x00-0x09 bytes; do not mix both forms).</td><td>The data covered by MOD 11-2 contains a non-digit byte or mixes the ASCII and raw digit forms</td><td>Keep decimal digits only in one byte form; when the header is covered it must be numeric too</td></tr>
+                <tr><td>No *check character found before the tail (MOD 11-2 (ISO 7064) needs one digit 0-9 or X)</td><td>A text protocol expects a MOD 11-2 check character but there is no <code>*</code></td><td>Append a check character such as <code>*0</code> or <code>*X</code>, or turn the checksum off</td></tr>
                 <tr><td>Field "x" is out of range (offset …, length …, data area only … bytes)</td><td>Offset + length exceed the data area</td><td>Adjust the offset or the length mode</td></tr>
                 <tr><td>Field "x" uses split item n, but this frame has only m items</td><td>Text index beyond the available items</td><td>Check the separators and indices</td></tr>
                 <tr><td>No *XX checksum found before the tail</td><td>A text protocol expects a checksum but there is no <code>*</code></td><td>Add <code>*checksum</code> or disable the checksum</td></tr>
@@ -2058,6 +2128,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <tr><td><code>rep(s, n)</code></td><td>text, count</td><td>Repeats n times (n clamped to 0–1000, result at most 100000 chars)</td></tr>
                 <tr><td><code>crc16(hex)</code></td><td>HEX string</td><td>CRC-16/MODBUS as uppercase HEX, low byte first, e.g. <code>C5 CD</code></td></tr>
                 <tr><td><code>xor(hex)</code> / <code>sum(hex)</code></td><td>HEX string</td><td>Single-byte XOR / sum as two uppercase HEX digits</td></tr>
+                <tr><td><code>mod11(text)</code></td><td>decimal digit text</td><td>ISO 7064 MOD 11-2 check character (<code>0</code>–<code>9</code> or <code>X</code>); raises an error when the text contains non-digits</td></tr>
                 <tr><td><code>rand(a, b)</code></td><td>integers a, b</td><td>Random integer in [a, b]</td></tr>
                 <tr><td><code>now()</code></td><td>none</td><td>Current Unix time in milliseconds</td></tr>
                 <tr><td><code>getv(key)</code></td><td>key</td><td>Reads a state value kept across triggers, default 0</td></tr>
@@ -2090,7 +2161,13 @@ log "len=" + str(rxlen) + " hex=" + subhex(rxhex, 0, 4)</code></pre>
             <pre><code>let v = rand(2000, 3000)
 let h = str(v)
 sendhex "AA 55 02 " + hex(h) + " 0D 0A"</code></pre>
-            <p>Each trigger picks a random number, converts it to text, encodes it with <code>hex()</code> and embeds it in a custom frame. Note that <code>crc16</code>, <code>xor</code> and <code>sum</code> only accept HEX strings, so they can be applied directly to the assembled hex string.</p>
+            <p>Each trigger picks a random number, converts it to text, encodes it with <code>hex()</code> and embeds it in a custom frame. Note that <code>crc16</code>, <code>xor</code> and <code>sum</code> only accept HEX strings, so they can be applied directly to the assembled hex string; <code>mod11()</code> takes decimal digit text and returns the one-character check digit (0–9 or X).</p>
+
+            <h4>Example 4: MOD 11-2 check character</h4>
+            <pre><code>let c = mod11(rx)
+log "check=" + c
+send "ID" + rx + c</code></pre>
+            <p>When plain digit text arrives (for example <code>0794</code>), <code>mod11()</code> returns its check character (<code>0794</code> gives <code>0</code>, <code>079</code> gives <code>X</code>), which is appended before replying. Non-digit input fails with <code>Script error: Line n: MOD 11-2 accepts digits 0-9 only …</code>.</p>
 
             <h2 id="en-s11">11. Data replay</h2>
             <p><strong>Data Replay</strong> at the top right of the Custom Protocol window replays logs saved in the <code>Data</code> folder at their original timing, for offline reproduction — or sends the replayed frames over the current connection to simulate a device.</p>
@@ -2214,6 +2291,7 @@ XinTiao.exe --bin2hex request.bin request.txt</code></pre>
                 <li><strong>AT+CSQ / AT+GMR</strong>: examples from the SIMCom SIM800 AT command manual — replies <code>+CSQ: 22,99</code> and <code>Revision:1418B05SIM800L24</code>, terminated by <code>OK</code>.</li>
                 <li><strong>$GPGGA / $GPRMC</strong>: position sentence examples from the public NMEA 0183 documentation; <code>*47</code> and <code>*6A</code> are XOR checksums that exclude <code>$</code>.</li>
                 <li><strong>11 03 00 6B 00 03 / 11 03 06 AE 41 56 52 43 40 49 AD</strong>: the read-holding-registers request and response example from the Modbus Application Protocol Specification (slave 0x11, start address 107, quantity 3).</li>
+                <li><strong>MOD 11-2 (ISO 7064)</strong>: the pure system MOD 11-2 from ISO/IEC 7064; the vectors <code>0794 → 0</code> and <code>079 → X</code> match the examples in the public python-stdnum documentation.</li>
                 <li>All other custom protocol, text protocol, script and replay examples are constructed from public rules for demonstration and do not correspond to any real device.</li>
             </ul>
 
