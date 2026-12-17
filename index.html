@@ -4,15 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>XinTiao 信息调试助手 — 串口 / TCP / UDP 调试工具</title>
-    <meta name="description" content="XinTiao（信息调试助手）是串口 / TCP / UDP 调试工具：串口调试、网络调试助手、HEX 收发、文件协议传输、Modbus 主站轮询与报文生成、CRC 校验、自定义协议解析，支持自动应答、数据回放、表达式脚本与配置迁移，界面支持简体中文、繁体中文与英文，提供 Windows 与 Linux（银河麒麟 / 统信）便携版下载。" />
-    <meta name="keywords" content="信息调试助手,XinTiao,串口调试,串口调试助手,串口通信测试,串口工具,TCP 调试,UDP 调试,网络调试助手,Modbus 调试,Modbus 主站轮询,Modbus RTU,Modbus TCP,CRC 校验,CRC16,CheckSum,BCC,LRC,HEX 收发,文件传输,自定义协议解析,协议数据生成,自动应答,数据回放,表达式脚本,Windows 调试工具,Linux 调试工具,银河麒麟,统信 UOS" />
+    <meta name="description" content="XinTiao（信息调试助手）是串口 / TCP / UDP 调试工具：串口调试、网络调试助手、HEX 收发、文件协议传输、Modbus 主站轮询与报文生成、CRC 校验、自定义协议解析，支持自动应答、数据回放、表达式脚本与配置迁移，界面支持简体中文、繁体中文与英文，提供 Windows 与 Linux（银河麒麟 / 统信）便携版与 DEB 安装包下载。" />
+    <meta name="keywords" content="信息调试助手,XinTiao,串口调试,串口调试助手,串口通信测试,串口工具,TCP 调试,UDP 调试,网络调试助手,Modbus 调试,Modbus 主站轮询,Modbus RTU,Modbus TCP,CRC 校验,CRC16,CheckSum,BCC,LRC,HEX 收发,文件传输,自定义协议解析,协议数据生成,自动应答,数据回放,表达式脚本,Windows 调试工具,Linux 调试工具,Linux DEB 安装包,银河麒麟,统信 UOS" />
     <meta name="author" content="大鹏鹏" />
     <meta name="application-name" content="XinTiao 信息调试助手" />
     <link rel="canonical" href="https://daipeng0809.github.io/XinTiao-Site/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="XinTiao 信息调试助手" />
     <meta property="og:title" content="XinTiao 信息调试助手 — 串口 / TCP / UDP 调试工具" />
-    <meta property="og:description" content="串口 / TCP / UDP 调试工具：HEX 收发、文件协议传输、Modbus 主站轮询、CRC 校验与自定义协议解析，支持自动应答、数据回放与表达式脚本；Windows / Linux 便携版免费下载。" />
+    <meta property="og:description" content="串口 / TCP / UDP 调试工具：HEX 收发、文件协议传输、Modbus 主站轮询、CRC 校验与自定义协议解析，支持自动应答、数据回放与表达式脚本；Windows / Linux 便携版与 DEB 安装包免费下载。" />
     <meta property="og:url" content="https://daipeng0809.github.io/XinTiao-Site/" />
     <meta property="og:image" content="https://daipeng0809.github.io/XinTiao-Site/assets/icon.png" />
     <meta property="og:locale" content="zh_CN" />
@@ -208,6 +208,20 @@
                         <p style="font-size:13px;opacity:.7" data-i18n="dl.portable.note">Linux：解压后执行 bash install.sh；脚本会将当前用户加入 dialout/uucp 组，注销重新登录后生效。</p>
                     </div>
                 </div>
+                <div class="step">
+                    <div class="num">5</div>
+                    <div>
+                        <h3 data-i18n="dl.deb.title">DEB 安装包（统信 UOS / Ubuntu 等）</h3>
+                        <p data-i18n="dl.deb.desc">适用于统信 UOS、Ubuntu、Debian 等 Debian 系系统，自动安装到 /opt/apps/xintiao，并生成桌面入口与终端命令 xintiao。</p>
+                        <p>
+                            <a class="btn btn-ghost" href="downloads/xintiao_2.7.0_amd64.deb" data-dl="linux-x64-deb">Linux amd64 (.deb)<span class="dl-count" data-count="linux-x64-deb"></span></a>
+                            <a class="btn btn-ghost" href="downloads/xintiao_2.7.0_arm64.deb" data-dl="linux-arm64-deb">Linux arm64 (.deb)<span class="dl-count" data-count="linux-arm64-deb"></span></a>
+                        </p>
+                        <pre><code>sudo apt install ./xintiao_2.7.0_amd64.deb
+sudo apt install ./xintiao_2.7.0_arm64.deb</code></pre>
+                        <p style="font-size:13px;opacity:.7" data-i18n="dl.deb.note">安装脚本会把普通登录用户加入 dialout 串口组，注销重新登录后生效。</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -289,6 +303,9 @@
             "dl.portable.title": "便携版 ZIP（直接下载）",
             "dl.portable.desc": "Windows 10 1809+（x64，AOT，无需 .NET 运行时）；银河麒麟、统信等 Linux x64 / arm64（单文件自包含，含安装脚本）。",
             "dl.portable.note": "Linux：解压后执行 bash install.sh；脚本会将当前用户加入 dialout/uucp 组，注销重新登录后生效。",
+            "dl.deb.title": "DEB 安装包（统信 UOS / Ubuntu 等）",
+            "dl.deb.desc": "适用于统信 UOS、Ubuntu、Debian 等 Debian 系系统，自动安装到 /opt/apps/xintiao，并生成桌面入口与终端命令 xintiao。",
+            "dl.deb.note": "安装脚本会把普通登录用户加入 dialout 串口组，注销重新登录后生效。",
             "dl.count": "{n} 次下载",
             "dl.count.title": "累计下载次数（跨版本累计）",
             "pv.title": "数据与隐私",
@@ -347,6 +364,9 @@
             "dl.portable.title": "可攜版 ZIP（直接下載）",
             "dl.portable.desc": "Windows 10 1809+（x64，AOT，無需 .NET 執行階段）；Linux x64 / arm64（單檔自包含，含安裝腳本）。",
             "dl.portable.note": "Linux：解壓後執行 bash install.sh；腳本會將目前使用者加入 dialout/uucp 群組，登出重新登入後生效。",
+            "dl.deb.title": "DEB 安裝包（統信 UOS / Ubuntu 等）",
+            "dl.deb.desc": "適用於統信 UOS、Ubuntu、Debian 等 Debian 系系統，自動安裝到 /opt/apps/xintiao，並產生桌面捷徑與終端命令 xintiao。",
+            "dl.deb.note": "安裝腳本會將一般登入使用者加入 dialout 序列埠群組，登出重新登入後生效。",
             "dl.count": "{n} 次下載",
             "dl.count.title": "累計下載次數（跨版本累計）",
             "pv.title": "資料與隱私",
@@ -405,6 +425,9 @@
             "dl.portable.title": "Portable ZIP downloads",
             "dl.portable.desc": "Windows 10 1809+ (x64, AOT, no .NET runtime required); Linux x64 / arm64 (single-file self-contained with install script).",
             "dl.portable.note": "Linux: run bash install.sh after extracting; it adds the current user to dialout/uucp and requires a re-login.",
+            "dl.deb.title": "DEB package (UOS, Ubuntu and others)",
+            "dl.deb.desc": "For UOS, Ubuntu, Debian and other Debian-based systems; installs to /opt/apps/xintiao and provides the desktop entry and the xintiao command.",
+            "dl.deb.note": "The post-install script adds normal login users to the dialout serial group; log out and back in for it to take effect.",
             "dl.count": "{n} downloads",
             "dl.count.title": "Total downloads (accumulated across versions)",
             "pv.title": "Data and privacy",
@@ -415,8 +438,8 @@
 
     var root = document.documentElement;
 
-    /* ---------- 便携版下载计数 ---------- */
-    // 使用公开计数服务 abacus（免费、支持 CORS）。每个平台使用固定 key，不含版本号，
+    /* ---------- 下载计数（便携版 ZIP / DEB 安装包） ---------- */
+    // 使用公开计数服务 abacus（免费、支持 CORS）。每个下载包使用固定 key，不含版本号，
     // 因此发布新版本后计数继续累加；服务不可用时仅隐藏计数，不影响下载。
     var DL_COUNTER = {
         api: "https://abacus.jasoncameron.dev",
@@ -424,7 +447,9 @@
         keys: {
             "win-x64": "xintiao-dl-win-x64",
             "linux-x64": "xintiao-dl-linux-x64",
-            "linux-arm64": "xintiao-dl-linux-arm64"
+            "linux-arm64": "xintiao-dl-linux-arm64",
+            "linux-x64-deb": "xintiao-dl-linux-x64-deb",
+            "linux-arm64-deb": "xintiao-dl-linux-arm64-deb"
         }
     };
     var dlCounts = {};
