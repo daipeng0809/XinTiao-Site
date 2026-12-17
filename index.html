@@ -183,21 +183,6 @@
                 <div class="step">
                     <div class="num">2</div>
                     <div>
-                        <h3 data-i18n="dl.linux.title">Linux（银河麒麟 / 统信等）</h3>
-                        <p data-i18n="dl.linux.desc">解压发布包后执行安装脚本，自动生成桌面快捷方式与图标。</p>
-                        <pre><code>bash install.sh</code></pre>
-                    </div>
-                </div>
-                <div class="step">
-                    <div class="num">3</div>
-                    <div>
-                        <h3 data-i18n="dl.req.title">系统要求</h3>
-                        <p data-i18n="dl.req.desc">Windows 10 1809 及以上（x64 / ARM64）；银河麒麟、统信等Linux系统 （x64 / ARM64）已自带 .NET 运行时，无需单独安装。</p>
-                    </div>
-                </div>
-                <div class="step">
-                    <div class="num">4</div>
-                    <div>
                         <h3 data-i18n="dl.portable.title">便携版 ZIP（直接下载）</h3>
                         <p data-i18n="dl.portable.desc">Windows 10 1809+（x64，AOT，无需 .NET 运行时）；银河麒麟、统信等Linux系统（x64 / arm64，单文件自包含），含安装脚本。</p>
                         <p>
@@ -205,11 +190,12 @@
                             <a class="btn btn-ghost" href="downloads/XinTiao_2.7.0.0_linux-x64.zip" data-dl="linux-x64">Linux x64<span class="dl-count" data-count="linux-x64"></span></a>
                             <a class="btn btn-ghost" href="downloads/XinTiao_2.7.0.0_linux-arm64.zip" data-dl="linux-arm64">Linux arm64<span class="dl-count" data-count="linux-arm64"></span></a>
                         </p>
-                        <p style="font-size:13px;opacity:.7" data-i18n="dl.portable.note">Linux：解压后执行 bash install.sh；脚本会将当前用户加入 dialout/uucp 组，注销重新登录后生效。</p>
+                        <pre><code>bash install.sh</code></pre>
+                        <p style="font-size:13px;opacity:.7" data-i18n="dl.portable.note">Linux：解压后执行安装脚本；脚本会将当前用户加入 dialout/uucp 组，注销重新登录后生效。</p>
                     </div>
                 </div>
                 <div class="step">
-                    <div class="num">5</div>
+                    <div class="num">3</div>
                     <div>
                         <h3 data-i18n="dl.deb.title">DEB 安装包（银河麒麟 V10 / 统信 UOS / Ubuntu 等）</h3>
                         <p data-i18n="dl.deb.desc">适用于银河麒麟 V10、统信 UOS、Ubuntu、Debian 等 Debian 系系统，自动安装到 /opt/apps/xintiao，并生成桌面入口与终端命令 xintiao。</p>
@@ -296,13 +282,9 @@ sudo apt install ./xintiao_2.7.0_arm64.deb</code></pre>
             "dl.title": "安装方式",
             "dl.win.title": "Windows（推荐）",
             "dl.win.desc": "已在 Microsoft Store 上架，点击下方按钮或搜索 XinTiao 直接安装。",
-            "dl.linux.title": "Linux（银河麒麟 / 统信等）",
-            "dl.linux.desc": "解压发布包后执行安装脚本，自动生成桌面快捷方式与图标。",
-            "dl.req.title": "系统要求",
-            "dl.req.desc": "Windows 10 1809 及以上（x64 / ARM64）；银河麒麟、统信等 Linux x64 / ARM64。已自带 .NET 运行时，无需单独安装。",
             "dl.portable.title": "便携版 ZIP（直接下载）",
             "dl.portable.desc": "Windows 10 1809+（x64，AOT，无需 .NET 运行时）；银河麒麟、统信等 Linux x64 / arm64（单文件自包含，含安装脚本）。",
-            "dl.portable.note": "Linux：解压后执行 bash install.sh；脚本会将当前用户加入 dialout/uucp 组，注销重新登录后生效。",
+            "dl.portable.note": "Linux：解压后执行安装脚本；脚本会将当前用户加入 dialout/uucp 组，注销重新登录后生效。",
             "dl.deb.title": "DEB 安装包（银河麒麟 V10 / 统信 UOS / Ubuntu 等）",
             "dl.deb.desc": "适用于银河麒麟 V10、统信 UOS、Ubuntu、Debian 等 Debian 系系统，自动安装到 /opt/apps/xintiao，并生成桌面入口与终端命令 xintiao。",
             "dl.deb.note": "安装脚本会把普通登录用户加入 dialout 串口组，注销重新登录后生效。",
@@ -357,13 +339,9 @@ sudo apt install ./xintiao_2.7.0_arm64.deb</code></pre>
             "dl.title": "安裝方式",
             "dl.win.title": "Windows（建議）",
             "dl.win.desc": "已在 Microsoft Store 上架，點擊下方按鈕或搜尋 XinTiao 直接安裝。",
-            "dl.linux.title": "Linux（Ubuntu / 銀河麒麟 / 統信等）",
-            "dl.linux.desc": "解壓發布包後執行安裝腳本，自動產生桌面捷徑與圖示。",
-            "dl.req.title": "系統需求",
-            "dl.req.desc": "Windows 10 1809 以上（x64 / ARM64）；Linux x64 / ARM64。已內建 .NET 執行階段，無需另外安裝。",
             "dl.portable.title": "可攜版 ZIP（直接下載）",
             "dl.portable.desc": "Windows 10 1809+（x64，AOT，無需 .NET 執行階段）；Linux x64 / arm64（單檔自包含，含安裝腳本）。",
-            "dl.portable.note": "Linux：解壓後執行 bash install.sh；腳本會將目前使用者加入 dialout/uucp 群組，登出重新登入後生效。",
+            "dl.portable.note": "Linux：解壓後執行安裝腳本；腳本會將目前使用者加入 dialout/uucp 群組，登出重新登入後生效。",
             "dl.deb.title": "DEB 安裝包（銀河麒麟 V10 / 統信 UOS / Ubuntu 等）",
             "dl.deb.desc": "適用於銀河麒麟 V10、統信 UOS、Ubuntu、Debian 等 Debian 系系統，自動安裝到 /opt/apps/xintiao，並產生桌面捷徑與終端命令 xintiao。",
             "dl.deb.note": "安裝腳本會將一般登入使用者加入 dialout 序列埠群組，登出重新登入後生效。",
@@ -418,13 +396,9 @@ sudo apt install ./xintiao_2.7.0_arm64.deb</code></pre>
             "dl.title": "How to install",
             "dl.win.title": "Windows (recommended)",
             "dl.win.desc": "Available on the Microsoft Store. Click the button below or search for XinTiao to install.",
-            "dl.linux.title": "Linux (Ubuntu, Kylin, UOS and others)",
-            "dl.linux.desc": "Extract the release package and run the install script to create the desktop entry and icon.",
-            "dl.req.title": "System requirements",
-            "dl.req.desc": "Windows 10 1809 or later (x64 / ARM64); Linux x64 / ARM64. The .NET runtime is bundled, no separate install is needed.",
             "dl.portable.title": "Portable ZIP downloads",
             "dl.portable.desc": "Windows 10 1809+ (x64, AOT, no .NET runtime required); Linux x64 / arm64 (single-file self-contained with install script).",
-            "dl.portable.note": "Linux: run bash install.sh after extracting; it adds the current user to dialout/uucp and requires a re-login.",
+            "dl.portable.note": "Linux: run the install script after extracting; it adds the current user to dialout/uucp and requires a re-login.",
             "dl.deb.title": "DEB package (Kylin V10, UOS, Ubuntu and others)",
             "dl.deb.desc": "For Kylin V10, UOS, Ubuntu, Debian and other Debian-based systems; installs to /opt/apps/xintiao and provides the desktop entry and the xintiao command.",
             "dl.deb.note": "The post-install script adds normal login users to the dialout serial group; log out and back in for it to take effect.",
